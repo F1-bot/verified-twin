@@ -1,0 +1,34 @@
+# НАУКОВО-ПОПУЛЯРНІ МАТЕРІАЛИ
+# ===========================
+# Статті та інтервʼю про проєкт для широкого читача (Medium, новинні сайти, журнали).
+# До наукових публікацій (publications.yaml) вони не входять: на сторінці «Публікації»
+# стоять окремим розділом, а в хроніку потрапляють автоматично.
+# Як додати – див. README.md, розділ «Як додати науково-популярну статтю».
+#
+# Поля:
+#   id            – коротке латинське імʼя без пробілів
+#   kind          – popular (науково-популярна стаття) | interview (інтервʼю) | news (новина в медіа)
+#   date          – дата виходу (РРРР-ММ-ДД)
+#   language      – uk | en (мова матеріалу)
+#   title         – назва мовою матеріалу; другою мовою можна дати переклад назви
+#   authors       – автори мовою матеріалу, «Прізвище, Імʼя»; authors_latin – латиницею (необовʼязково)
+#   outlet        – де вийшло (Medium, назва видання)
+#   url           – посилання на матеріал
+#   summary       – 1–2 речення про зміст українською та англійською
+
+- id: medium-2026-crack
+  kind: popular
+  date: "2026-12-18"
+  language: uk
+  title:
+    uk: "Тріщина, якої немає в моделі будинку"
+    en: "The crack that is not in the building model"
+  authors:
+    - "Долгополов, Сергій"
+  authors_latin:
+    - "Dolhopolov, Serhii"
+  outlet: "Medium"
+  url: "https://medium.com/@hacker.tinege/%D1%82%D1%80%D1%96%D1%89%D0%B8%D0%BD%D0%B0-%D1%8F%D0%BA%D0%BE%D1%97-%D0%BD%D0%B5%D0%BC%D0%B0%D1%94-%D0%B2-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%96-%D0%B1%D1%83%D0%B4%D0%B8%D0%BD%D0%BA%D1%83-d8d735921eff"
+  summary:
+    uk: "Про проєкт для широкого читача: як AI-агенти Спостерігач, Аналітик і Верифікатор звіряють знімки з дронів і лазерні скани з BIM-моделлю будівлі, коли остаточне рішення ухвалює інженер, що показав експеримент на каркасі з 34 елементів і що заплановано до 2028 року."
+    en: "The project for a general reader: how the Observer, Analyst and Verifier AI agents check drone photos and laser scans against the BIM model of a building, when an engineer makes the final call, what the experiment on a 34-element frame showed, and what is planned until 2028."

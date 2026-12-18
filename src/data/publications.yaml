@@ -1,0 +1,292 @@
+# ПУБЛІКАЦІЇ ПРОЄКТУ
+# ===================
+# Кожен запис починається з рядка «- id: …». Порядок записів не важливий:
+# сайт сам сортує публікації за датою (новіші вгорі).
+# Як додати публікацію – див. README.md, розділ «Як додати публікацію».
+#
+# Поля:
+#   id            – коротке латинське імʼя без пробілів; воно ж ключ BibTeX (наприклад, bosenko2026cracks)
+#   type          – journal (стаття в журналі) | conference (стаття в працях конференції) | proceedings (тези, матеріали конференції)
+#   relation      – project (результат проєкту) | related (споріднена робота команди)
+#   project_ack   – true, якщо в самій статті є подяка з номером проєкту 0126U001450
+#   language      – uk | en (мова публікації)
+#   year, date    – рік і дата публікації (РРРР-ММ-ДД)
+#   title         – назва; uk і/або en
+#   authors       – автори мовою публікації у форматі «Прізвище, Імʼя»
+#   authors_latin – (необовʼязково) ті самі автори латиницею; потрібні для англійської версії та BibTeX
+#   venue         – журнал або конференція; uk і/або en
+#   volume, issue, pages, publisher, issn, doi, url – вихідні дані
+#   pdf           – шлях до PDF у папці public/ (ЛИШЕ якщо в самому PDF зазначена відкрита ліцензія)
+#   license, license_url – ліцензія PDF
+#   summary       – короткий опис (2–3 речення) українською та англійською
+
+- id: matsiievskyi2026conceptual
+  type: journal
+  relation: project
+  project_ack: false
+  language: uk
+  year: 2026
+  date: "2026-03-26"
+  title:
+    uk: "Концептуальні основи створення цифрових двійників пошкоджених обʼєктів інфраструктури"
+    en: "Conceptual foundations for creating digital twins of damaged infrastructure objects"
+  authors:
+    - "Мацієвський, Олексій Олегович"
+    - "Ачкасов, Ігор Анатолійович"
+    - "Босенко, Ігор Валерійович"
+  authors_latin:
+    - "Matsiievskyi, Oleksii"
+    - "Achkasov, Igor"
+    - "Bosenko, Ihor"
+  venue:
+    uk: "Управління розвитком складних систем"
+    en: "Management of Development of Complex Systems"
+  issue: 65
+  pages: "173–180"
+  publisher: "КНУБА"
+  issn: "2219-5300"
+  doi: "10.32347/2412-9933.2026.65.173-180"
+  url: "https://mdcs.knuba.edu.ua/article/view/357187"
+  pdf: "papers/matsiievskyi-2026-mdcs-65-173.pdf"
+  license: "CC BY-NC-ND 4.0"
+  license_url: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+  summary:
+    uk: "Систематизовано підходи до побудови цифрових двійників цивільної інфраструктури, роль AI-агентних механізмів і мультимодальної взаємодії людини з компʼютером. Запропоновано концептуальну архітектуру двійника пошкодженого обʼєкта: сенсорні, візуальні, геопросторові та експертні дані синхронізуються, нормалізуються, привʼязуються до конструкції та проходять динамічну верифікацію. Окреслено відкриті питання: достовірність моделі за невизначеності, координація агентів, пояснюваність результатів і стандартизація інтеграції."
+    en: "Reviews approaches to digital twins of civil infrastructure, the role of AI-agent mechanisms and multimodal human–computer interaction. Proposes a conceptual architecture for the twin of a damaged object, in which sensor, visual, geospatial and expert data are synchronised, normalised, bound to structural elements and dynamically verified. Identifies open issues: model reliability under uncertainty, agent coordination, explainability and standardised integration."
+  keywords: ["цифровий двійник", "AI-агентна система", "мультимодальна взаємодія", "динамічна верифікація"]
+
+- id: dolhopolov2026agentic
+  type: conference
+  relation: project
+  project_ack: true
+  language: en
+  year: 2026
+  date: "2026-05-13"
+  title:
+    en: "Agentic AI-Driven Architecture for Dynamic Verification of Infrastructure Digital Twins"
+  authors:
+    - "Dolhopolov, Serhii"
+    - "Honcharenko, Tetyana"
+    - "Dudnyk, Yuriy"
+    - "Hots, Vladyslav"
+    - "Fesan, Anatolii"
+    - "Batyr, Nursaya"
+  venue:
+    en: "2026 IEEE 6th International Conference on Smart Information Systems and Technologies (SIST)"
+  venue_short: "IEEE SIST 2026"
+  event_place:
+    uk: "Астана, Казахстан"
+    en: "Astana, Kazakhstan"
+  event_date:
+    uk: "13–15 травня 2026"
+    en: "13–15 May 2026"
+  pages: "1–7"
+  publisher: "IEEE"
+  doi: "10.1109/SIST61674.2026.11596258"
+  url: "https://ieeexplore.ieee.org/document/11596258"
+  summary:
+    uk: "Запропоновано пʼятирівневу когнітивну архітектуру, у якій AI-агенти на основі великих мовних моделей керують засобами обстеження (БПЛА, LiDAR) і виявляють, класифікують та локалізують пошкодження конструкцій. Протокол співпраці агентів «Спостерігач», «Аналітик» і «Верифікатор» записує семантичні дані про пошкодження в модель IFC. Обчислювальна перевірка на синтетичному сценарії залізобетонного каркаса з 34 елементів: F1 = 0,91 для класифікації пошкоджень і на 81 % менше часу на верифікацію порівняно з ручною оцінкою."
+    en: "Proposes a five-layer cognitive architecture in which LLM-based AI agents orchestrate sensing tools (UAVs, LiDAR) to identify, classify and localise structural damage. A collaborative reasoning protocol among Observer, Analyst and Verifier agents writes semantic damage updates into the IFC model. Computational validation on a synthetic 34-element reinforced-concrete frame gives a damage-classification F1 of 0.91 and 81 % less verification time than a manual baseline."
+  keywords: ["agentic AI", "digital twin", "BIM", "IFC", "multi-agent systems", "structural health monitoring"]
+
+- id: matsiievskyi2026multimodal
+  type: conference
+  relation: project
+  project_ack: true
+  language: en
+  year: 2026
+  date: "2026-05-13"
+  title:
+    en: "Multimodal Neural Interfaces for Human-in-the-loop Verification of Digital Twins of Damaged Infrastructure"
+  authors:
+    - "Matsiievskyi, Oleksii"
+    - "Bosenko, Ihor"
+    - "Mazurenko, Roman"
+    - "Achkasov, Igor"
+    - "Zhuk, Roman"
+    - "Biloshchytskyi, Yevhenii"
+  venue:
+    en: "2026 IEEE 6th International Conference on Smart Information Systems and Technologies (SIST)"
+  venue_short: "IEEE SIST 2026"
+  event_place:
+    uk: "Астана, Казахстан"
+    en: "Astana, Kazakhstan"
+  event_date:
+    uk: "13–15 травня 2026"
+    en: "13–15 May 2026"
+  pages: "1–7"
+  publisher: "IEEE"
+  doi: "10.1109/SIST61674.2026.11596035"
+  url: "https://ieeexplore.ieee.org/document/11596035"
+  summary:
+    uk: "Запропоновано підхід до верифікації цифрових двійників пошкодженої інфраструктури з участю людини (human-in-the-loop). Візуальні, сенсорні та текстові дані обробляють окремі нейронні енкодери з мультимодальним злиттям, а невизначеність прогнозу оцінюється методом Monte Carlo Dropout. Експерта залучають вибірково: лише за підвищеної невизначеності або потенційно критичного стану обʼєкта."
+    en: "Proposes human-in-the-loop verification of digital twins of damaged infrastructure based on multimodal neural analysis with explicit uncertainty estimation. Visual, sensor and textual data pass through modality-specific encoders and a fusion mechanism, and Monte Carlo Dropout quantifies predictive uncertainty. An expert is involved selectively, only when uncertainty is high or the state is potentially critical."
+  keywords: ["digital twin", "human-in-the-loop", "uncertainty estimation", "Monte Carlo dropout", "multimodal fusion"]
+
+- id: bosenko2026recoverability
+  type: conference
+  relation: project
+  project_ack: true
+  language: en
+  year: 2026
+  date: "2026-05-13"
+  title:
+    en: "Machine Learning-Based Decision Support for Assessing the Recoverability of Damaged Infrastructure Objects"
+  authors:
+    - "Bosenko, Ihor"
+    - "Matsiievskyi, Oleksii"
+    - "Naumenko, Yurii"
+    - "Mazurenko, Roman"
+    - "Liashchenko, Tamara"
+    - "Biloshchytskyi, Yevhenii"
+  venue:
+    en: "2026 IEEE 6th International Conference on Smart Information Systems and Technologies (SIST)"
+  venue_short: "IEEE SIST 2026"
+  event_place:
+    uk: "Астана, Казахстан"
+    en: "Astana, Kazakhstan"
+  event_date:
+    uk: "13–15 травня 2026"
+    en: "13–15 May 2026"
+  pages: "1–7"
+  publisher: "IEEE"
+  doi: "10.1109/SIST61674.2026.11596366"
+  url: "https://ieeexplore.ieee.org/document/11596366"
+  summary:
+    uk: "Оцінювання можливості відновлення пошкодженого обʼєкта сформульовано як задачу бінарної класифікації за табличними ознаками типу та тяжкості пошкоджень. Логістичну регресію, Random Forest і XGBoost порівняно за єдиним конвеєром підготовки даних і валідації: ансамблеві моделі перевершують лінійні, найкращий баланс precision, recall і F1 дає Random Forest. Модель видає не лише рекомендацію, а й оцінку впевненості, що допомагає експерту визначати пріоритети відновлення."
+    en: "Formulates the recoverability of a damaged infrastructure object as binary classification over tabular features of damage type and severity. Logistic regression, Random Forest and XGBoost are compared within one preprocessing and validation pipeline: ensemble models outperform linear ones, and Random Forest gives the best balance of precision, recall and F1. The output includes a confidence estimate that supports expert judgement and the prioritisation of restoration."
+  keywords: ["infrastructure recovery", "decision support", "binary classification", "random forest", "XGBoost"]
+
+- id: dolhopolov2026mace
+  type: conference
+  relation: related
+  project_ack: false
+  language: en
+  year: 2026
+  date: "2026-07-04"
+  title:
+    en: "MACE: Modular Adaptive Code Engine with Context-Aware LoRA Expert Routing and Hierarchical Retrieval-Augmented Generation"
+  authors:
+    - "Dolhopolov, Serhii"
+    - "Honcharenko, Tetyana"
+  venue:
+    en: "Proceedings of the Ninth International Workshop on Computer Modeling and Intelligent Systems (CMIS-2026), CEUR Workshop Proceedings"
+  venue_short: "CMIS-2026, CEUR-WS"
+  event_place:
+    uk: "Запоріжжя, Україна"
+    en: "Zaporizhzhia, Ukraine"
+  event_date:
+    uk: "5 травня 2026"
+    en: "5 May 2026"
+  volume: 4220
+  pages: "212–226"
+  publisher: "CEUR-WS.org"
+  issn: "1613-0073"
+  url: "https://ceur-ws.org/Vol-4220/paper17.pdf"
+  pdf: "papers/dolhopolov-2026-ceur-4220-212.pdf"
+  license: "CC BY 4.0"
+  license_url: "https://creativecommons.org/licenses/by/4.0/"
+  summary:
+    uk: "Фреймворк генерування програмного коду, що поєднує контекстно-залежну маршрутизацію LoRA-експертів, трирівневу систему RAG (документація, структура проєкту, локальний файл) і цикл багатосигнальної перевірки (виконання, статичний аналіз безпеки, стиль). На 25 відібраних задачах і 50 задачах HumanEval LoRA-експерт для Python підвищив коректність з 84 % до 96 % і пришвидшив генерацію в середньому на 35 %."
+    en: "A code-generation framework that combines context-aware routing of LoRA experts, three-level retrieval-augmented generation (documentation, project structure, local file) and a multi-signal verification loop (execution, static security analysis, style). On 25 curated problems and a 50-problem HumanEval subset, a Python LoRA expert raised correctness from 84 % to 96 % and sped up generation by 35 % on average."
+  keywords: ["code generation", "LoRA", "mixture of experts", "retrieval-augmented generation"]
+
+- id: bosenko2026restoration
+  type: proceedings
+  relation: project
+  project_ack: false
+  language: uk
+  year: 2026
+  date: "2026-05-28"
+  title:
+    uk: "Застосування машинного навчання для оцінювання можливості відновлення пошкоджених будівель і споруд"
+  authors:
+    - "Босенко, Ігор"
+    - "Омельченко, Максим"
+    - "Максимʼюк, Іван"
+  authors_latin:
+    - "Bosenko, Ihor"
+    - "Omelchenko, Maksym"
+    - "Maksymiuk, Ivan"
+  venue:
+    uk: "Управління розвитком технологій: матеріали XI Міжнародної конференції (Digital Future 2026)"
+    en: "Management of the Development of Technologies: Proceedings of the XI International Scientific and Practical Conference (Digital Future 2026)"
+  venue_short: "Digital Future 2026"
+  event_place:
+    uk: "Київ, КНУБА"
+    en: "Kyiv, KNUBA"
+  event_date:
+    uk: "28–30 травня 2026"
+    en: "28–30 May 2026"
+  pages: "24–25"
+  publisher: "КНУБА"
+  summary:
+    uk: "Запропоновано підхід до попереднього оцінювання можливості відновлення пошкоджених будівель і споруд: обʼєкт подається вектором ознак пошкоджень, а оцінювання формалізоване як бінарна класифікація з імовірнісним виходом. Результат призначений для попереднього сортування обʼєктів і підтримки рішення експерта, а не для його заміни."
+    en: "Outlines a machine-learning approach to the preliminary assessment of whether damaged buildings and structures can be restored: each object is a vector of damage features, and the task is formalised as binary classification with a probabilistic output. The result supports preliminary triage and the expert's decision rather than replacing it."
+  keywords: ["машинне навчання", "класифікація", "експертне оцінювання", "відновлення"]
+
+- id: bosenko2026cracks
+  type: journal
+  relation: project
+  project_ack: false
+  language: uk
+  year: 2026
+  date: "2026-09-24"
+  title:
+    uk: "Автоматизоване виявлення тріщин бетонних конструкцій методом екстракції глибинних ознак згорткових мереж"
+    en: "Automated detection of cracks in concrete structures using a deep feature extraction method based on convolutional neural networks"
+  authors:
+    - "Босенко, Ігор Валерійович"
+    - "Науменко, Юрій Олександрович"
+  authors_latin:
+    - "Bosenko, Ihor"
+    - "Naumenko, Yurii"
+  venue:
+    uk: "Управління розвитком складних систем"
+    en: "Management of Development of Complex Systems"
+  issue: 67
+  pages: "38–45"
+  publisher: "КНУБА"
+  issn: "2219-5300"
+  doi: "10.32347/2412-9933.2026.67.38-45"
+  url: "https://mdcs.knuba.edu.ua/article/view/378572"
+  pdf: "papers/bosenko-2026-mdcs-67-38.pdf"
+  license: "CC BY-NC-ND 4.0"
+  license_url: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+  summary:
+    uk: "Класифікацію тріщин на поверхні бетону за глибинними ознаками попередньо навченої мережі SqueezeNet1.1 без донавчання порівняно з класичними текстурними дескрипторами (HOG, GLCM, щільність країв за Кенні). Серед чотирьох алгоритмів найкращий результат має SVM на глибинних ознаках: точність 99,6 % проти 98,3 % для найкращої конфігурації на класичних ознаках. Карти оклюзійної чутливості показують, що модель зосереджується на геометрії тріщини, а компактний екстрактор придатний для малоресурсних систем моніторингу."
+    en: "Compares deep features from a frozen, pre-trained SqueezeNet1.1 with classical texture descriptors (HOG, GLCM, Canny edge density) for classifying cracks on concrete surfaces. Among four learners, SVM on deep features reaches 99.6 % accuracy against 98.3 % for the best classical configuration. Occlusion sensitivity maps show that the model attends to the crack geometry, and the compact extractor suits low-resource monitoring systems."
+  keywords: ["виявлення тріщин", "згорткові нейронні мережі", "SqueezeNet", "XAI"]
+
+- id: matsiievskyi2026interaction
+  type: journal
+  relation: project
+  project_ack: false
+  language: uk
+  year: 2026
+  date: "2026-09-24"
+  title:
+    uk: "Мультимодальна взаємодія людини та ШІ-агентів на основі цифрових двійників для верифікації пошкоджень обʼєктів інфраструктури"
+    en: "Multimodal interaction between humans and AI agents based on digital twins for verifying damage to infrastructure objects"
+  authors:
+    - "Мацієвський, Олексій Олегович"
+    - "Ачкасов, Ігор Анатолійович"
+  authors_latin:
+    - "Matsiievskyi, Oleksii"
+    - "Achkasov, Igor"
+  venue:
+    uk: "Управління розвитком складних систем"
+    en: "Management of Development of Complex Systems"
+  issue: 67
+  pages: "121–130"
+  publisher: "КНУБА"
+  issn: "2219-5300"
+  doi: "10.32347/2412-9933.2026.67.121-130"
+  url: "https://mdcs.knuba.edu.ua/article/view/378621"
+  pdf: "papers/matsiievskyi-2026-mdcs-67-121.pdf"
+  license: "CC BY-NC-ND 4.0"
+  license_url: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+  summary:
+    uk: "Запропоновано архітектуру мультимодальної взаємодії людини та ШІ-агентів у середовищі цифрового двійника: спеціалізовані агенти опрацьовують зображення, відео, сенсорні вимірювання, геопросторові дані й текстові звіти, а агент інтеграції узгоджує їхні оцінки. За достатньої узгодженості верифікація відбувається автоматично, неоднозначні та критичні випадки передаються експерту. Підтверджені зміни привʼязуються до конструктивних елементів двійника, історія їхнього стану зберігається."
+    en: "Proposes an architecture for multimodal interaction between humans and AI agents in a digital-twin environment: specialised agents process images, video, sensor readings, geospatial data and text reports, and an integration agent reconciles their assessments. Consistent cases are verified automatically, while ambiguous or critical ones go to an expert. Confirmed changes are bound to the structural elements of the twin, which keeps a history of their state."
+  keywords: ["мультимодальна взаємодія", "ШІ-агенти", "цифровий двійник", "human-in-the-loop"]

@@ -1,0 +1,152 @@
+# ВІДОМОСТІ ПРО ПРОЄКТ
+# ====================
+# Джерела: реєстраційна картка ДіР № 0126U001450 (03.02.2026) – розділи «registration», «title», «aim», «stages»;
+# заявка проєкту (жовтень 2025) – розділи «tasks», «results», «targets», «open_science».
+# Дати пишемо в лапках: "2026-02-03".
+
+registration:
+  number: "0126U001450"
+  registered: "2026-02-03"
+  registry:
+    uk: "Державна реєстрація ДіР, УкрІНТЕІ"
+    en: "State registration of R&D, UkrINTEI"
+  access:
+    uk: "відкрита"
+    en: "open"
+  kind:
+    uk: "Прикладне наукове дослідження"
+    en: "Applied research"
+  basis:
+    uk: "Договір (замовлення) з Міністерством освіти і науки України"
+    en: "Contract (order) with the Ministry of Education and Science of Ukraine"
+  customer:
+    uk: "Міністерство освіти і науки України"
+    en: "Ministry of Education and Science of Ukraine"
+  contractor:
+    uk: "Київський національний університет будівництва і архітектури (КНУБА)"
+    en: "Kyiv National University of Construction and Architecture (KNUBA)"
+  funding_source:
+    uk: "Загальний фонд державного бюджету України (КПКВК 2201390)"
+    en: "General fund of the State Budget of Ukraine (budget programme 2201390)"
+  priority:
+    uk: "Інформаційні та комунікаційні технології"
+    en: "Information and communication technologies"
+  field:
+    uk: "72.19 «Дослідження й експериментальні розробки в інших природничих і технічних науках»; цифрова трансформація будівельної галузі"
+    en: "72.19 Research and experimental development in other natural sciences and engineering; digital transformation of the construction industry"
+  expected_outputs:
+    uk: "Методи, теорії, гіпотези; програмні продукти, програмно-технологічна документація"
+    en: "Methods, theories, hypotheses; software products and software documentation"
+  udc: "004.93'1; 004.932; 004.83; 004.8.032.26; 004.89:004.4"
+  lead:
+    uk: "Сергій Юрійович Долгополов"
+    en: "Serhii Dolhopolov"
+  lead_orcid: "0000-0001-9418-0943"
+  start: "2026-02"
+  end: "2028-12"
+
+title:
+  uk: "Система на основі AI-агентів для динамічної верифікації та моніторингу стану цифрових двійників пошкоджених обʼєктів інфраструктури"
+  uk_short: "Перевірений двійник"
+  en: "AI-Agent-Based System for Dynamic Verification and Condition Monitoring of Digital Twins for Damaged Infrastructure Objects"
+  en_short: "Verified Twin"
+
+aim:
+  uk: "Розробити науково-методологічні засади та архітектурні принципи побудови багатоагентної системи для автоматизованої динамічної верифікації та моніторингу стану цифрових двійників пошкоджених обʼєктів інфраструктури на основі інтелектуального аналізу даних з різнорідних джерел."
+  en: "To develop the scientific and methodological foundations and architectural principles of a multi-agent system for automated dynamic verification and state monitoring of digital twins of damaged infrastructure objects, based on intelligent analysis of data from heterogeneous sources."
+
+tasks:
+  items:
+    - uk: "Проаналізувати підходи до моніторингу будівельних конструкцій, технології цифрових двійників і багатоагентних систем; розробити концептуальну модель і архітектуру системи для роботи з пошкодженими обʼєктами."
+      en: "Analyse approaches to structural monitoring, digital-twin technology and multi-agent systems; develop the conceptual model and architecture of a system for damaged objects."
+    - uk: "Розробити моделі та методи автоматичної ідентифікації й класифікації пошкоджень за даними компʼютерного зору (зображення) і просторового аналізу (хмари точок)."
+      en: "Develop models and methods for automatic identification and classification of damage from computer-vision data (images) and spatial analysis (point clouds)."
+    - uk: "Розробити методи просторової реєстрації та злиття різнорідних даних (фотограмметрія, LiDAR) з еталонною BIM-моделлю цифрового двійника."
+      en: "Develop methods for spatial registration and fusion of heterogeneous data (photogrammetry, LiDAR) with the reference BIM model of the digital twin."
+    - uk: "Розробити онтологію пошкоджень і алгоритми семантичного збагачення двійника, що перетворюють виявлені дефекти на машиночитні атрибути елементів моделі IFC."
+      en: "Develop a damage ontology and semantic enrichment algorithms that turn detected defects into machine-readable attributes of IFC model elements."
+    - uk: "Розробити математичні моделі, протоколи й алгоритми співпраці AI-агентів: розподіл завдань, обмін інформацією, розвʼязання конфліктів і узгоджений висновок про технічний стан."
+      en: "Develop mathematical models, protocols and algorithms for AI-agent collaboration: task allocation, information exchange, conflict resolution and a consistent conclusion on technical condition."
+    - uk: "Створити програмний прототип і перевірити моделі, методи та алгоритми в обчислювальних експериментах на змодельованих і реальних даних."
+      en: "Build a software prototype and test the models, methods and algorithms in computational experiments on simulated and real data."
+
+results:
+  items:
+    - uk: "Методологія динамічної верифікації та моніторингу цифрових двійників на основі багатоагентного підходу."
+      en: "A methodology for dynamic verification and monitoring of digital twins based on a multi-agent approach."
+    - uk: "Архітектура та програмний прототип багатоагентної системи; цільовий рівень готовності технології TRL 5 (перевірка у відповідному середовищі)."
+      en: "The architecture and a software prototype of the multi-agent system; target technology readiness level TRL 5 (validation in a relevant environment)."
+    - uk: "Моделі та алгоритми: ідентифікація пошкоджень, просторова реєстрація і злиття даних, онтологія пошкоджень і семантичне оновлення BIM, протоколи взаємодії агентів."
+      en: "Models and algorithms: damage identification, spatial registration and data fusion, damage ontology and semantic BIM updating, agent interaction protocols."
+    - uk: "Набір експериментальних даних (анотовані зображення та 3D-скани пошкоджених обʼєктів) і результати валідації."
+      en: "An experimental dataset (annotated images and 3D scans of damaged objects) and validation results."
+
+targets:
+  items:
+    - task: 2
+      uk: "F1 ≥ 0,85 для ключових класів пошкоджень (наскрізні тріщини, руйнування арматури) на тестових наборах"
+      en: "F1 ≥ 0.85 for key damage classes (through cracks, reinforcement failure) on test datasets"
+    - task: 3
+      uk: "Похибка суміщення з BIM-моделлю RMSE < 5 см; обробка даних типового обʼєкта (до 1000 м²) не довше 30 хв"
+      en: "Registration error against the BIM model RMSE < 5 cm; data for a typical object (up to 1000 m²) processed within 30 min"
+    - task: 4
+      uk: "Онтологія з не менш як 10 основними типами дефектів; повнота семантичного оновлення моделі понад 95 %"
+      en: "An ontology covering at least 10 main defect types; completeness of semantic model updates above 95 %"
+    - task: 5
+      uk: "Розвʼязання не менш як 90 % змодельованих конфліктних ситуацій між агентами"
+      en: "At least 90 % of simulated conflicts between agents resolved"
+    - task: 6
+      uk: "Понад 95 % коректно верифікованих змін у двійнику; час первинної оцінки стану скорочено щонайменше на 50 %"
+      en: "More than 95 % of twin changes verified correctly; time of the initial condition assessment cut by at least 50 %"
+
+stages:
+  items:
+    - n: 1
+      start: "2026-02"
+      end: "2026-12"
+      uk: "Розробка науково-методологічних засад, архітектури системи та базових моделей ідентифікації пошкоджень"
+      en: "Scientific and methodological foundations, system architecture and baseline damage identification models"
+      report:
+        uk: "Проміжний звіт"
+        en: "Interim report"
+    - n: 2
+      start: "2027-01"
+      end: "2027-12"
+      uk: "Розробка алгоритмів просторової реєстрації, семантичного збагачення та протоколів колаборативної взаємодії AI-агентів"
+      en: "Algorithms for spatial registration and semantic enrichment, and protocols for collaborative interaction of AI agents"
+      report:
+        uk: "Проміжний звіт"
+        en: "Interim report"
+    - n: 3
+      start: "2028-01"
+      end: "2028-12"
+      uk: "Створення програмного прототипу, експериментальна апробація системи та фінальна валідація результатів"
+      en: "Software prototype, experimental testing of the system and final validation of the results"
+      report:
+        uk: "Остаточний звіт"
+        en: "Final report"
+
+open_science:
+  items:
+    - uk: "Статті у відкритому доступі; препринти та постпринти в інституційному репозитарії КНУБА та на міжнародних платформах."
+      en: "Open-access articles; preprints and postprints in the KNUBA institutional repository and on international platforms."
+    - uk: "Знеособлені анотовані набори даних у відкритому репозиторії (наприклад, Zenodo) з DOI, за принципами FAIR, під ліцензією CC BY 4.0."
+      en: "De-identified annotated datasets in an open repository (for example, Zenodo) with a DOI, following FAIR principles, under CC BY 4.0."
+    - uk: "Ключові програмні модулі у відкритому репозиторії під дозвільною ліцензією (MIT)."
+      en: "Key software modules in an open repository under a permissive licence (MIT)."
+
+contact:
+  email: "dolhopolov_sy@knuba.edu.ua"
+  person:
+    uk: "Сергій Долгополов, науковий керівник проєкту"
+    en: "Serhii Dolhopolov, principal investigator"
+  department:
+    uk: "Кафедра інформаційних технологій"
+    en: "Department of Information Technologies"
+  institution:
+    uk: "Київський національний університет будівництва і архітектури"
+    en: "Kyiv National University of Construction and Architecture"
+  address:
+    uk: "просп. Повітряних Сил, 31, Київ, 03037, Україна"
+    en: "31 Povitrianykh Syl Ave, Kyiv, 03037, Ukraine"
+  website: "https://www.knuba.edu.ua/"

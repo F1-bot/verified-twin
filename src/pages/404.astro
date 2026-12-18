@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { pagePath } from '../lib/i18n';
+---
+
+<Base lang="uk" title="Сторінку не знайдено" description="Сторінку не знайдено" noindex>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="label">404</p>
+      <h1>Сторінку не знайдено</h1>
+      <p class="lede">Можливо, адреса змінилася. Перейдіть на <a href={pagePath('home', 'uk')}>головну сторінку</a>.</p>
+      <p class="lede" lang="en">Page not found. Go to the <a href={pagePath('home', 'en')}>English home page</a>.</p>
+    </div>
+  </section>
+</Base>

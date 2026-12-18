@@ -1,0 +1,315 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import { FALLBACK_FORMAT, PICTURE_FORMATS, widthsFor } from '../lib/images';
+import { type Lang, formatRange, pagePath, strings, t } from '../lib/i18n';
+import type { Member, Pub } from '../lib/publications';
+
+interface Props {
+  talk: CollectionEntry<'talks'>;
+  lang: Lang;
+  team: Member[];
+  pubs: Pub[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { talk, lang, team, pubs, headingLevel = 'h2' } = Astro.props;
+const H = headingLevel;
+const s = strings(lang);
+const d = talk.data;
+
+const speakers = d.speakers.map((sp) => {
+  const m = team.find((x) => x.id === sp);
+  return m ? t(m.data.name, lang) : sp;
+});
+const related = d.publications
+  .map((id) => pubs.find((p) => p.id === id))
+  .filter((p): p is Pub => Boolean(p));
+
+const images = await Promise.all(
+  d.images.map(async (img) => ({
+    ...img,
+    full: await getImage({ src: img.src, width: Math.min(1600, img.src.width), format: 'webp' }),
+  })),
+);
+const photos = images.filter((img) => img.kind === 'photo');
+const slides = images.filter((img) => img.kind === 'slide');
+const [lead, ...morePhotos] = photos;
+const pubsHref = pagePath('publications', lang);
+---
+
+<article class="talk" id={talk.id} data-kind={d.kind}>
+  <div class="talk__meta">
+    <p class="talk__date data">{formatRange(d.date, d.date_end, lang)}</p>
+    <p class="talk__kind">{s.talkKinds[d.kind]}</p>
+    <p class="talk__place">{t(d.place, lang)}</p>
+  </div>
+
+  <div class="talk__body">
+    <H class="talk__event">{t(d.event, lang)}</H>
+    {d.panel && <p class="talk__panel">{t(d.panel, lang)}</p>}
+    {d.title && <p class="talk__title">«{t(d.title, lang)}»</p>}
+    {
+      speakers.length > 0 && (
+        <p class="talk__speakers">
+          <span class="label">{s.speakers}</span> {speakers.join(', ')}
+        </p>
+      )
+    }
+    <p class="talk__summary">{t(d.summary, lang)}</p>
+
+    {
+      related.length > 0 && (
+        <div class="talk__pubs">
+          <p class="label">{s.relatedPubs}</p>
+          <ul>
+            {related.map((p) => (
+              <li>
+                <a href={`${pubsHref}#${p.id}`}>{t(p.data.title, lang)}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      lead && (
+        <div class="talk__photos">
+          <p class="label">{s.photos}</p>
+          <figure class="talk__lead">
+            <a href={lead.full.src} class="talk__frame">
+              <Picture
+                src={lead.src}
+                alt={t(lead.alt, lang)}
+                formats={[...PICTURE_FORMATS]}
+                fallbackFormat={FALLBACK_FORMAT}
+                widths={widthsFor(lead.src.width, [480, 800, 1200, 1536])}
+                sizes="(min-width: 64rem) 46rem, 92vw"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            {(lead.caption || lead.credit) && (
+              <figcaption>
+                {lead.caption && <span>{t(lead.caption, lang)}</span>}
+                {lead.credit && <span class="talk__credit">{t(lead.credit, lang)}</span>}
+              </figcaption>
+            )}
+          </figure>
+          {morePhotos.length > 0 && (
+            <ul class="talk__grid talk__grid--photos">
+              {morePhotos.map((img) => (
+                <li>
+                  <figure>
+                    <a href={img.full.src} class="talk__frame">
+                      <Picture
+                        src={img.src}
+                        alt={t(img.alt, lang)}
+                        formats={[...PICTURE_FORMATS]}
+                        fallbackFormat={FALLBACK_FORMAT}
+                        widths={widthsFor(img.src.width, [480, 800, 1024])}
+                        sizes="(min-width: 64rem) 23rem, (min-width: 40rem) 45vw, 92vw"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                    {(img.caption || img.credit) && (
+                      <figcaption>
+                        {img.caption && <span>{t(img.caption, lang)}</span>}
+                        {img.credit && <span class="talk__credit">{t(img.credit, lang)}</span>}
+                      </figcaption>
+                    )}
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )
+    }
+
+    {
+      slides.length > 0 && (
+        <div class="talk__gallery">
+          <p class="label">{s.slides}</p>
+          <ul class="talk__grid">
+            {slides.map((img) => (
+              <li>
+                <figure>
+                  <a href={img.full.src} class="talk__frame talk__frame--slide">
+                    <Picture
+                      src={img.src}
+                      alt={t(img.alt, lang)}
+                      formats={[...PICTURE_FORMATS]}
+                      fallbackFormat={FALLBACK_FORMAT}
+                      widths={widthsFor(img.src.width, [360, 640, 960])}
+                      sizes="(min-width: 64rem) 18rem, (min-width: 40rem) 45vw, 92vw"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                  {(img.caption || img.credit) && (
+                    <figcaption>
+                      {img.caption && <span>{t(img.caption, lang)}</span>}
+                      {img.credit && <span class="talk__credit">{t(img.credit, lang)}</span>}
+                    </figcaption>
+                  )}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      d.news_url && (
+        <p class="talk__news">
+          <a class="btn" href={d.news_url}>
+            {s.readNews} {t(d.news_source, lang) || d.news_url}
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3.5H3.5v9h9V10M9 3.5h3.5V7M12.5 3.5 7 9" fill="none" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+          </a>
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .talk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md) var(--space-xl);
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--rule);
+  }
+  .talk__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    align-content: start;
+  }
+  .talk__date {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .talk__kind,
+  .talk__place {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .talk__body {
+    display: grid;
+    gap: var(--space-sm);
+    min-width: 0;
+  }
+  .talk__event {
+    font-size: var(--step-1);
+  }
+  .talk__panel {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .talk__title {
+    font-size: 1.05rem;
+    max-width: var(--measure);
+  }
+  .talk__speakers {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    align-items: baseline;
+  }
+  .talk__summary {
+    max-width: var(--measure);
+    color: var(--ink-2);
+  }
+  .talk__pubs ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.95rem;
+  }
+  .talk__photos,
+  .talk__gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .talk__lead {
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+    max-width: 46rem;
+  }
+  .talk__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-md);
+  }
+  .talk__grid--photos {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    max-width: 46rem;
+    margin-top: var(--space-xs);
+  }
+  .talk__grid figure {
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .talk__frame {
+    display: block;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-sunk);
+  }
+  .talk__frame:hover {
+    border-color: var(--blue);
+  }
+  .talk__frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .talk__frame--slide {
+    background: var(--ink);
+  }
+  .talk__frame--slide :global(img) {
+    aspect-ratio: 16 / 9;
+  }
+  .talk__lead figcaption,
+  .talk__grid figcaption {
+    display: grid;
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+  .talk__credit {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+  .talk__news {
+    margin-top: var(--space-xs);
+  }
+
+  @media (min-width: 48rem) {
+    .talk {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+    .talk__meta {
+      flex-direction: column;
+    }
+  }
+</style>

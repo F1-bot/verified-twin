@@ -1,0 +1,174 @@
+---
+import { getEntry } from 'astro:content';
+import {
+  type Lang,
+  type PageKey,
+  BUILD_DATE,
+  SHEET,
+  SHEETS_TOTAL,
+  numericDate,
+  pagePath,
+  strings,
+  t,
+} from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  page?: PageKey;
+}
+const { lang, page } = Astro.props;
+const s = strings(lang);
+const title = (await getEntry('project', 'title'))!.data as Record<string, string>;
+const contact = (await getEntry('project', 'contact'))!.data as Record<string, any>;
+const sheet = page ? String(SHEET[page]).padStart(2, '0') : '00';
+const items: PageKey[] = ['home', 'project', 'method', 'publications', 'talks', 'timeline', 'team'];
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <dl class="stamp" aria-label={lang === 'uk' ? 'Основний напис' : 'Title block'}>
+      <div class="stamp__cell stamp__cell--title">
+        <dt class="label">{s.stampProject}</dt>
+        <dd>{lang === 'uk' ? title.uk : title.en}</dd>
+      </div>
+      <div class="stamp__cell">
+        <dt class="label">{s.stampReg}</dt>
+        <dd class="data">0126U001450</dd>
+      </div>
+      <div class="stamp__cell">
+        <dt class="label">{s.stampContractor}</dt>
+        <dd>{s.contractorShort}</dd>
+      </div>
+      <div class="stamp__cell">
+        <dt class="label">{s.stampCustomer}</dt>
+        <dd>{s.customerShort}</dd>
+      </div>
+      <div class="stamp__cell">
+        <dt class="label">{s.sheet}</dt>
+        <dd class="data">{sheet}</dd>
+      </div>
+      <div class="stamp__cell">
+        <dt class="label">{s.sheets}</dt>
+        <dd class="data">{String(SHEETS_TOTAL).padStart(2, '0')}</dd>
+      </div>
+      <div class="stamp__cell">
+        <dt class="label">{s.stampUpdated}</dt>
+        <dd class="data">{numericDate(BUILD_DATE)}</dd>
+      </div>
+    </dl>
+
+    <div class="site-footer__meta">
+      <nav aria-label={s.navLabel}>
+        <ul>
+          {
+            items.map((key) => (
+              <li>
+                <a href={pagePath(key, lang)}>{s.nav[key]}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <address>
+        {t(contact.institution, lang)}<br />
+        {t(contact.address, lang)}<br />
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </address>
+      <p class="site-footer__note">{s.footerNote}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--section);
+    border-top: 1px solid var(--rule-strong);
+    background: var(--paper-sunk);
+    padding-block: var(--space-2xl) var(--space-3xl);
+    font-size: 0.92rem;
+  }
+  .site-footer__inner {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .stamp {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+  .stamp__cell {
+    background: var(--paper-raised);
+    padding: 0.55rem 0.7rem 0.6rem;
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+  }
+  .stamp__cell--title {
+    grid-column: 1 / -1;
+  }
+  .stamp dt {
+    font-size: 0.68rem;
+  }
+  .stamp dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .stamp__cell--title dd {
+    font-size: 0.95rem;
+    text-wrap: balance;
+  }
+  .stamp dd.data {
+    font-family: var(--font-data);
+    font-size: 0.82rem;
+  }
+  .site-footer__meta {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .site-footer__meta ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    font-family: var(--font-display);
+  }
+  .site-footer__meta a {
+    color: var(--ink-2);
+  }
+  address {
+    font-style: normal;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .site-footer__note {
+    color: var(--ink-3);
+    font-size: 0.85rem;
+    max-width: 60ch;
+  }
+
+  @media (min-width: 48rem) {
+    .stamp {
+      grid-template-columns: 2.4fr repeat(3, minmax(0, 1fr));
+    }
+    .stamp__cell--title {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .stamp__cell--title dd {
+      font-size: 1.05rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .site-footer__meta {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      align-items: start;
+    }
+  }
+</style>

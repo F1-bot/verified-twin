@@ -1,0 +1,266 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import PubEntry from '../components/PubEntry.astro';
+import MediaEntry from '../components/MediaEntry.astro';
+import { type Lang, pluralUk, strings, t } from '../lib/i18n';
+import { authorPerson, displayAuthors, doiUrl, getPublications, getTeam, orcidBySurname, teamSurnames } from '../lib/publications';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const pubs = await getPublications();
+const team = await getTeam();
+const surnames = teamSurnames(team);
+const orcids = orcidBySurname(team);
+const projectPubs = pubs.filter((p) => p.data.relation === 'project');
+const relatedPubs = pubs.filter((p) => p.data.relation === 'related');
+const media = (await getCollection('media')).sort((a, b) => (a.data.date < b.data.date ? 1 : a.data.date > b.data.date ? -1 : 0));
+const types = ['journal', 'conference', 'proceedings'] as const;
+const countBy = (type: string) => projectPubs.filter((p) => p.data.type === type).length;
+const years = projectPubs.map((p) => p.data.year);
+const y0 = Math.min(...years);
+const y1 = Math.max(...years);
+const n = projectPubs.length;
+const yearsUk = y0 === y1 ? `у ${y0} році` : `у ${y0}–${y1} роках`;
+const yearsEn = y0 === y1 ? `in ${y0}` : `in ${y0}–${y1}`;
+
+const c = {
+  uk: {
+    title: 'Публікації',
+    lede: `${n} ${pluralUk(n, 'публікація', 'публікації', 'публікацій')} за тематикою проєкту ${yearsUk}: статті в журналах, праці конференцій і тези. PDF розміщено на сайті лише для статей під ліцензіями Creative Commons; для решти подано DOI або сторінку видавця.`,
+    projectTitle: 'Публікації за тематикою проєкту',
+    mediaTitle: 'Науково-популярні статті',
+    mediaText: 'Розповіді про проєкт для широкого читача. До наукових публікацій вище вони не входять.',
+    relatedTitle: 'Споріднені роботи команди',
+    relatedText: 'Роботи учасників команди на суміжні теми, у яких проєкт не зазначено.',
+    cite: 'BibTeX для кожної публікації можна скопіювати кнопкою під записом.',
+  },
+  en: {
+    title: 'Publications',
+    lede: `${n} ${n === 1 ? 'publication' : 'publications'} on the project's topics ${yearsEn}: journal articles, conference papers and abstracts. PDFs are hosted here only for articles under Creative Commons licences; for the others, the DOI or the publisher's page is given.`,
+    projectTitle: 'Publications on the project topics',
+    mediaTitle: 'Popular science',
+    mediaText: 'The project explained for a general audience. These are not counted among the publications above.',
+    relatedTitle: 'Related work by the team',
+    relatedText: 'Papers by team members on adjacent topics that do not name the project.',
+    cite: 'The BibTeX of each publication can be copied with the button below the entry.',
+  },
+}[lang];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: c.projectTitle,
+  itemListElement: projectPubs.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'ScholarlyArticle',
+      headline: t(p.data.title, lang),
+      author: displayAuthors(p, 'en').map((name) => authorPerson(name, orcids)),
+      datePublished: p.data.date ?? String(p.data.year),
+      inLanguage: p.data.language,
+      isPartOf: t(p.data.venue, lang),
+      ...(p.data.doi ? { sameAs: doiUrl(p.data.doi), identifier: `doi:${p.data.doi}` } : {}),
+      ...(p.data.url ? { url: p.data.url } : {}),
+      ...(p.data.license_url ? { license: p.data.license_url } : {}),
+    },
+  })),
+};
+---
+
+<Base lang={lang} page="publications" title={c.title} description={c.lede} jsonLd={jsonLd}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">{lang === 'uk' ? 'Аркуш 04' : 'Sheet 04'}</p>
+      <h1>{c.title}</h1>
+      <p class="lede">{c.lede}</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="list">
+    <div class="wrap">
+      <div class="list-head">
+        <h2 id="list">{c.projectTitle}</h2>
+        <div class="filters" data-filters hidden>
+          <span class="label" id="filter-label">{s.filterLabel}</span>
+          <div class="filters__group" role="group" aria-labelledby="filter-label">
+            <button type="button" class="filters__btn" data-filter="all" aria-pressed="true">
+              {s.all} <span class="data">{projectPubs.length}</span>
+            </button>
+            {
+              types.map((type) => (
+                <button type="button" class="filters__btn" data-filter={type} aria-pressed="false" disabled={countBy(type) === 0}>
+                  {s.pubTypesPlural[type]} <span class="data">{countBy(type)}</span>
+                </button>
+              ))
+            }
+          </div>
+          <p class="filters__status" aria-live="polite" data-status></p>
+        </div>
+      </div>
+      <p class="cite-note">{c.cite}</p>
+      <div class="pub-list" data-pub-list>
+        {projectPubs.map((p) => <PubEntry pub={p} lang={lang} team={surnames} />)}
+      </div>
+    </div>
+  </section>
+
+  {
+    media.length > 0 && (
+      <section class="section" aria-labelledby="media">
+        <div class="wrap">
+          <div class="list-head">
+            <h2 id="media">{c.mediaTitle}</h2>
+            <p class="related-note">{c.mediaText}</p>
+          </div>
+          <div class="pub-list">
+            {media.map((m) => (
+              <MediaEntry item={m} lang={lang} team={surnames} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    relatedPubs.length > 0 && (
+      <section class="section" aria-labelledby="related">
+        <div class="wrap">
+          <div class="list-head">
+            <h2 id="related">{c.relatedTitle}</h2>
+            <p class="related-note">{c.relatedText}</p>
+          </div>
+          <div class="pub-list">
+            {relatedPubs.map((p) => (
+              <PubEntry pub={p} lang={lang} team={surnames} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-filters]');
+  const list = document.querySelector<HTMLElement>('[data-pub-list]');
+  if (box && list) {
+    box.hidden = false;
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...list.querySelectorAll<HTMLElement>('article.pub')];
+    const status = box.querySelector<HTMLElement>('[data-status]');
+    const lang = document.documentElement.lang;
+    const apply = (f: string) => {
+      let shown = 0;
+      for (const it of items) {
+        const visible = f === 'all' || it.dataset.type === f;
+        it.hidden = !visible;
+        if (visible) shown++;
+      }
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === f));
+      if (status)
+        status.textContent =
+          lang === 'uk' ? `Показано ${shown} з ${items.length}` : `Showing ${shown} of ${items.length}`;
+    };
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.filter!));
+  }
+</script>
+
+<style>
+  .list-head {
+    display: grid;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+  }
+  .list-head h2 {
+    font-size: var(--step-1);
+  }
+  .filters {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .filters__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .filters__btn {
+    appearance: none;
+    border: 0;
+    border-left: 1px solid var(--rule-strong);
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 520;
+    padding: 0.5rem 0.8rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .filters__btn:first-child {
+    border-left: 0;
+  }
+  .filters__btn .data {
+    color: var(--ink-3);
+    margin-left: 0.25rem;
+  }
+  .filters__btn:hover:not(:disabled) {
+    background: var(--blue-wash);
+    color: var(--blue-deep);
+  }
+  .filters__btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper-raised);
+  }
+  .filters__btn[aria-pressed='true'] .data {
+    color: color-mix(in oklch, var(--paper) 70%, var(--ink));
+  }
+  .filters__btn:disabled {
+    color: var(--ink-3);
+    cursor: not-allowed;
+  }
+  .filters__btn:focus-visible {
+    outline-offset: -3px;
+  }
+  .filters__status {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+    min-height: 1.3em;
+  }
+  .cite-note,
+  .related-note {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+    margin-bottom: var(--space-md);
+    max-width: var(--measure);
+  }
+  .pub-list {
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (max-width: 30rem) {
+    .filters__group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .filters__btn {
+      border-left: 0;
+      border-top: 1px solid var(--rule-strong);
+    }
+    .filters__btn:nth-child(-n + 2) {
+      border-top: 0;
+    }
+    .filters__btn:nth-child(even) {
+      border-left: 1px solid var(--rule-strong);
+    }
+  }
+</style>

@@ -1,0 +1,207 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { type Lang, t } from '../lib/i18n';
+import { getTeam } from '../lib/publications';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const team = await getTeam();
+const contact = (await getEntry('project', 'contact'))!.data as Record<string, any>;
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: team.map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Person',
+      name: t(m.data.name, lang),
+      ...(lang === 'uk' ? { alternateName: t(m.data.name, 'en') } : {}),
+      jobTitle: t(m.data.role, lang),
+      affiliation: { '@type': 'CollegeOrUniversity', name: t(contact.institution, lang) },
+      ...(m.data.orcid ? { sameAs: `https://orcid.org/${m.data.orcid}`, identifier: `https://orcid.org/${m.data.orcid}` } : {}),
+    },
+  })),
+};
+
+const c = {
+  uk: {
+    title: 'Команда',
+    lede: 'Дослідники кафедри інформаційних технологій і Центру інжинірингу та експертизи КНУБА: розробники методів штучного інтелекту та інженери з обстеження будівель.',
+    members: 'Виконавці проєкту',
+    institution: 'Установа',
+    instText: [
+      'Київський національний університет будівництва і архітектури – виконавець проєкту. Дослідження ведуть кафедра інформаційних технологій і Центр інжинірингу та експертизи КНУБА, що має обладнання для руйнівного і неруйнівного контролю будівельних конструкцій.',
+      'Для збору даних проєкт планує використовувати робототехнічну лабораторію університету.',
+    ],
+    contact: 'Контакт',
+    contactText: 'З питань проєкту, співпраці або доступу до даних пишіть науковому керівнику.',
+    orcid: 'ORCID',
+    note: 'Склад виконавців подано за заявкою проєкту.',
+  },
+  en: {
+    title: 'Team',
+    lede: 'Researchers from the Department of Information Technologies and the Engineering and Expertise Centre of KNUBA: developers of AI methods and building inspection engineers.',
+    members: 'Project team',
+    institution: 'Institution',
+    instText: [
+      'Kyiv National University of Construction and Architecture is the contractor of the project. The research is carried out by the Department of Information Technologies and the KNUBA Engineering and Expertise Centre, which has equipment for destructive and non-destructive testing of building structures.',
+      'For data collection the project plans to use the university’s robotics laboratory.',
+    ],
+    contact: 'Contact',
+    contactText: 'For questions about the project, collaboration or access to data, please write to the principal investigator.',
+    orcid: 'ORCID',
+    note: 'The team is listed as in the project application.',
+  },
+}[lang];
+---
+
+<Base lang={lang} page="team" title={c.title} description={c.lede} jsonLd={jsonLd}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">{lang === 'uk' ? 'Аркуш 07' : 'Sheet 07'}</p>
+      <h1>{c.title}</h1>
+      <p class="lede">{c.lede}</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="members">
+    <div class="wrap">
+      <h2 id="members" class="list-title">{c.members}</h2>
+      <ul class="members">
+        {
+          team.map((m) => (
+            <li class="member">
+              <p class="member__role">{t(m.data.role, lang)}</p>
+              <h3 class="member__name">{t(m.data.name, lang)}</h3>
+              {(m.data.degree || m.data.position) && (
+                <p class="member__unit">{cap([m.data.degree, m.data.position].filter(Boolean).map((x) => t(x, lang)).join(', '))}</p>
+              )}
+              <p class="member__unit">{t(m.data.unit, lang)}</p>
+              {m.data.orcid && (
+                <p class="member__orcid">
+                  <span class="label">{c.orcid}</span>{' '}
+                  <a class="data" href={`https://orcid.org/${m.data.orcid}`}>
+                    {m.data.orcid}
+                  </a>
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="note">{c.note}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="institution">
+    <div class="wrap inst">
+      <div>
+        <h2 id="institution" class="list-title">{c.institution}</h2>
+        <div class="prose">{c.instText.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <div class="contact-card" aria-labelledby="contact">
+        <h2 id="contact" class="list-title">{c.contact}</h2>
+        <p>{c.contactText}</p>
+        <p class="contact-card__mail">
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
+        <address>
+          {t(contact.person, lang)}<br />
+          {t(contact.department, lang)}<br />
+          {t(contact.institution, lang)}<br />
+          {t(contact.address, lang)}<br />
+          <a href={contact.website}>knuba.edu.ua</a>
+        </address>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .list-title {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-lg);
+  }
+  .members {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    border-top: 1px solid var(--ink);
+  }
+  .member {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    padding: var(--space-lg) var(--space-lg) var(--space-lg) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .member__role {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .member__name {
+    font-size: 1.2rem;
+  }
+  .member__unit {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  .member__orcid {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+  }
+  .member__orcid .label {
+    font-size: 0.66rem;
+  }
+  .member__orcid a {
+    font-size: 0.78rem;
+  }
+  .note {
+    margin-top: var(--space-md);
+    font-size: 0.88rem;
+    color: var(--ink-3);
+  }
+  .inst {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .contact-card {
+    border: 1px solid var(--ink);
+    background: var(--paper-raised);
+    padding: var(--space-lg);
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+  }
+  .contact-card__mail a {
+    font-family: var(--font-data);
+    font-stretch: 87.5%;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+  address {
+    font-style: normal;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  @media (min-width: 64rem) {
+    .inst {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+interface Props {
+  no?: string;
+  label?: string;
+  title: string;
+  id?: string;
+  level?: 'h2' | 'h3';
+}
+const { no, label, title, id, level = 'h2' } = Astro.props;
+const H = level;
+---
+
+<header class="sec-head">
+  {
+    (no || label) && (
+      <p class="sec-head__no label">
+        {no && <span class="data">{no}</span>}
+        {label && <span>{label}</span>}
+      </p>
+    )
+  }
+  <H id={id}>{title}</H>
+  <slot />
+</header>

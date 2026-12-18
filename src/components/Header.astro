@@ -1,0 +1,156 @@
+---
+import { type Lang, type PageKey, pagePath, strings } from '../lib/i18n';
+import Mark from './Mark.astro';
+
+interface Props {
+  lang: Lang;
+  page?: PageKey;
+}
+const { lang, page } = Astro.props;
+const s = strings(lang);
+const items: PageKey[] = ['project', 'method', 'publications', 'talks', 'timeline', 'team'];
+const other: Lang = lang === 'uk' ? 'en' : 'uk';
+const switchHref = pagePath(page ?? 'home', other);
+---
+
+<header class="site-header">
+  <div class="wrap site-header__bar">
+    <a class="brand" href={pagePath('home', lang)} aria-current={page === 'home' ? 'page' : undefined}>
+      <Mark class="brand__mark" />
+      <span class="brand__text">
+        <span class="brand__name">{s.siteName}</span>
+        <span class="brand__code data">{s.researchCode} 0126U001450, {s.contractorShort}</span>
+      </span>
+    </a>
+    <a class="lang-switch" href={switchHref} hreflang={other} lang={other} aria-label={s.langSwitchLabel}>
+      {s.langSwitch}
+    </a>
+    <nav class="site-nav" aria-label={s.navLabel}>
+      <ul>
+        {
+          items.map((key) => (
+            <li>
+              <a href={pagePath(key, lang)} aria-current={page === key ? 'page' : undefined}>
+                {s.nav[key]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'brand lang'
+      'nav nav';
+    align-items: center;
+    gap: var(--space-sm) var(--space-lg);
+    padding-block: var(--space-md) 0;
+  }
+  .brand {
+    grid-area: brand;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--ink);
+    text-decoration: none;
+    min-width: 0;
+  }
+  .brand :global(.brand__mark) {
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+  }
+  .brand__text {
+    display: grid;
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .brand__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.98rem;
+    letter-spacing: -0.005em;
+  }
+  .brand__code {
+    color: var(--ink-3);
+    font-size: 0.7rem;
+  }
+  .lang-switch {
+    grid-area: lang;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 520;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  .lang-switch:hover {
+    border-color: var(--blue);
+    color: var(--blue-deep);
+  }
+  .site-nav {
+    grid-area: nav;
+  }
+  .site-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--rule);
+  }
+  .site-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.25rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .site-nav a:hover {
+    color: var(--blue-deep);
+  }
+  .site-nav a[aria-current='page'] {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  @media (min-width: 60rem) {
+    .site-header__bar {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'brand nav lang';
+      padding-block: 0;
+      min-height: 4.5rem;
+    }
+    .site-nav ul {
+      display: flex;
+      justify-content: flex-end;
+      gap: clamp(0.75rem, 0.2rem + 1.2vw, 1.6rem);
+      border-top: 0;
+    }
+    .site-nav a {
+      min-height: 4.5rem;
+      padding: 0;
+      border-bottom-width: 2px;
+    }
+  }
+</style>

@@ -1,0 +1,115 @@
+# КОМАНДА ПРОЄКТУ
+# ===============
+# Склад і ролі взято із заявки проєкту (жовтень 2025) та підписів у статтях 2026 року.
+# order – порядок на сторінці; short – як імʼя показується в списках авторів і доповідачів;
+# degree – науковий ступінь; position – посада; unit – підрозділ.
+# Персональних даних (телефонів, дат народження) на сайті не публікуємо.
+# ORCID і латинське написання Долгополова, Босенка і Мацієвського звірено з їхніми публічними записами ORCID (грудень 2026).
+
+- id: dolhopolov
+  order: 1
+  name:
+    uk: "Сергій Долгополов"
+    en: "Serhii Dolhopolov"
+  short:
+    uk: "Долгополов"
+    en: "Dolhopolov"
+  role:
+    uk: "Науковий керівник проєкту"
+    en: "Principal investigator"
+  unit:
+    uk: "Кафедра інформаційних технологій КНУБА"
+    en: "Department of Information Technologies, KNUBA"
+  orcid: "0000-0001-9418-0943"
+
+- id: bosenko
+  order: 2
+  name:
+    uk: "Ігор Босенко"
+    en: "Ihor Bosenko"
+  short:
+    uk: "Босенко"
+    en: "Bosenko"
+  role:
+    uk: "Відповідальний виконавець"
+    en: "Lead researcher"
+  degree:
+    uk: "Доктор філософії"
+    en: "PhD"
+  position:
+    uk: "старший викладач"
+    en: "senior lecturer"
+  unit:
+    uk: "Кафедра інформаційних технологій КНУБА"
+    en: "Department of Information Technologies, KNUBA"
+  orcid: "0000-0002-9046-4380"
+
+- id: matsiievskyi
+  order: 3
+  name:
+    uk: "Олексій Мацієвський"
+    en: "Oleksii Matsiievskyi"
+  short:
+    uk: "Мацієвський"
+    en: "Matsiievskyi"
+  role:
+    uk: "Виконавець"
+    en: "Researcher"
+  position:
+    uk: "аспірант"
+    en: "PhD student"
+  unit:
+    uk: "Кафедра інформаційних технологій КНУБА"
+    en: "Department of Information Technologies, KNUBA"
+  orcid: "0009-0008-2341-8166"
+
+- id: kontsevyi
+  order: 4
+  name:
+    uk: "Владислав Концевий"
+    en: "Vladyslav Kontsevyi"
+  short:
+    uk: "Концевий"
+    en: "Kontsevyi"
+  role:
+    uk: "Виконавець"
+    en: "Researcher"
+  degree:
+    uk: "Доктор філософії"
+    en: "PhD"
+  unit:
+    uk: "Кафедра управління проєктами КНУБА"
+    en: "Department of Project Management, KNUBA"
+
+- id: omelchenko
+  order: 5
+  name:
+    uk: "Максим Омельченко"
+    en: "Maksym Omelchenko"
+  short:
+    uk: "Омельченко"
+    en: "Omelchenko"
+  role:
+    uk: "Виконавець"
+    en: "Researcher"
+  unit:
+    uk: "Центр інжинірингу та експертизи КНУБА"
+    en: "Engineering and Expertise Centre, KNUBA"
+
+- id: maksymiuk
+  order: 6
+  name:
+    uk: "Іван Максимʼюк"
+    en: "Ivan Maksymiuk"
+  short:
+    uk: "Максимʼюк"
+    en: "Maksymiuk"
+  role:
+    uk: "Виконавець"
+    en: "Researcher"
+  position:
+    uk: "аспірант"
+    en: "PhD student"
+  unit:
+    uk: "Центр інжинірингу та експертизи КНУБА"
+    en: "Engineering and Expertise Centre, KNUBA"

@@ -1,0 +1,457 @@
+/* ==========================================================================
+   Design tokens
+   Paper: drafting film, faintly blue. Ink: Prussian blue-black.
+   The four condition colours are used ONLY to show technical condition.
+   ========================================================================== */
+:root {
+  --paper: oklch(0.978 0.005 235);
+  --paper-sunk: oklch(0.956 0.008 238);
+  --paper-raised: oklch(0.992 0.003 235);
+  --ink: oklch(0.25 0.035 255);
+  --ink-2: oklch(0.4 0.03 255);
+  --ink-3: oklch(0.5 0.025 255);
+  --rule: oklch(0.84 0.016 250);
+  --rule-strong: oklch(0.6 0.03 255);
+  --grid-minor: oklch(0.925 0.014 240);
+  --grid-major: oklch(0.885 0.02 242);
+  --blue: oklch(0.46 0.12 256);
+  --blue-deep: oklch(0.36 0.11 258);
+  --blue-wash: oklch(0.94 0.025 250);
+
+  /* technical condition, categories 1–4, and "not inspected" */
+  --c0: oklch(0.9 0.008 250);
+  --c1: oklch(0.66 0.085 160);
+  --c2: oklch(0.81 0.12 88);
+  --c3: oklch(0.69 0.15 52);
+  --c4: oklch(0.53 0.18 27);
+
+  --font-display: 'Geologica Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Literata Variable', Georgia, 'Times New Roman', serif;
+  --font-data: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3125rem;
+  --step-2: clamp(1.55rem, 1.3rem + 1vw, 2rem);
+  --step-3: clamp(1.9rem, 1.45rem + 2vw, 2.85rem);
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --section: clamp(3rem, 2rem + 4vw, 6rem);
+
+  --measure: 68ch;
+  --wrap: 76rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --radius: 2px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--space-xl);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  margin: 0;
+  text-wrap: balance;
+  font-variation-settings: 'SHRP' 40;
+}
+h1 {
+  font-size: var(--step-3);
+  font-weight: 520;
+}
+h2 {
+  font-size: var(--step-2);
+}
+h3 {
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in oklch, var(--blue) 45%, transparent);
+}
+a:hover {
+  color: var(--blue-deep);
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+::selection {
+  background: var(--blue-wash);
+  color: var(--ink);
+}
+
+abbr[title] {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* a page that ends with a full-bleed band sits directly on the footer */
+main:has(> .contact:last-child) + .site-footer {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-md);
+  top: -4rem;
+  z-index: 10;
+  background: var(--ink);
+  color: var(--paper);
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--font-display);
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: var(--space-md);
+}
+
+/* ==========================================================================
+   Layout primitives
+   ========================================================================== */
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.prose {
+  max-width: var(--measure);
+  display: grid;
+  gap: var(--space-md);
+}
+.prose ul,
+.prose ol {
+  margin: 0;
+  padding-left: 1.3em;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.section {
+  padding-block: var(--section);
+}
+.section + .section {
+  border-top: 1px solid var(--rule);
+}
+
+.lede {
+  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3rem);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+
+/* data labels: identifiers, dates, numbers – not decoration */
+.data {
+  font-family: var(--font-data);
+  font-stretch: 87.5%;
+  font-size: 0.8em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Section head: number, title and a dimension line with end ticks */
+.sec-head {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xl);
+  max-width: 52rem;
+}
+.sec-head__no {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--ink-3);
+}
+.sec-head__no::after {
+  content: '';
+  flex: 1;
+  height: 9px;
+  border-left: 1px solid var(--rule-strong);
+  border-right: 1px solid var(--rule-strong);
+  background: linear-gradient(var(--rule-strong), var(--rule-strong)) center / 100% 1px no-repeat;
+  max-width: 14rem;
+}
+.sec-head p {
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+
+/* page head (inner pages) */
+.page-head {
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(2rem, 1.5rem + 2vw, 3rem);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+.page-head .wrap {
+  display: grid;
+  gap: var(--space-md);
+}
+.page-head h1 {
+  max-width: 24ch;
+}
+.page-head .lede {
+  background: color-mix(in oklch, var(--paper) 88%, transparent);
+}
+
+/* buttons and link-buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 520;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.btn:hover {
+  background: var(--blue-wash);
+  border-color: var(--blue);
+  color: var(--blue-deep);
+}
+.btn--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.btn--primary:hover {
+  background: var(--blue-deep);
+  border-color: var(--blue-deep);
+  color: var(--paper);
+}
+.btn svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  background: var(--paper-raised);
+  white-space: nowrap;
+}
+.tag--blue {
+  border-color: color-mix(in oklch, var(--blue) 40%, var(--rule));
+  color: var(--blue-deep);
+  background: var(--blue-wash);
+}
+.tag--planned {
+  border-style: dashed;
+}
+
+/* condition swatch: colour + number, never colour alone */
+.swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 1px solid color-mix(in oklch, var(--ink) 35%, transparent);
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink);
+  flex: none;
+}
+.swatch[data-c='0'] {
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in oklch, var(--ink) 22%, transparent) 3px 4px),
+    var(--paper-raised);
+}
+.swatch[data-c='1'] { background: var(--c1); }
+.swatch[data-c='2'] { background: var(--c2); }
+.swatch[data-c='3'] { background: var(--c3); }
+.swatch[data-c='4'] { background: var(--c4); color: var(--paper-raised); }
+
+/* tables (registration data, targets) */
+.spec {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.97rem;
+}
+.spec caption {
+  text-align: left;
+  padding-bottom: var(--space-sm);
+}
+.spec th,
+.spec td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.7rem 0.9rem 0.7rem 0;
+  border-top: 1px solid var(--rule);
+}
+.spec tr:last-child th,
+.spec tr:last-child td {
+  border-bottom: 1px solid var(--rule);
+}
+.spec th[scope='row'] {
+  width: 32%;
+  font-family: var(--font-display);
+  font-weight: 520;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.spec td.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* figure */
+.figure {
+  margin: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+.figure__frame {
+  border: 1px solid var(--rule);
+  background: oklch(0.995 0.002 235);
+  padding: clamp(0.5rem, 0.2rem + 1.5vw, 1.25rem);
+}
+.figure figcaption {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  max-width: var(--measure);
+}
+.figure figcaption .data {
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .site-header nav,
+  .lang-switch,
+  .skip-link,
+  .filters,
+  .copy-btn {
+    display: none !important;
+  }
+  body {
+    background: none;
+  }
+  a {
+    color: inherit;
+  }
+}

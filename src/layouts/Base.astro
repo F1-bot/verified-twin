@@ -1,0 +1,70 @@
+---
+import '@fontsource-variable/geologica/shrp.css';
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/martian-mono/wdth.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { type Lang, type PageKey, pagePath, strings, u } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  page?: PageKey;
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const { lang, page, title, description, jsonLd, noindex = false } = Astro.props;
+const s = strings(lang);
+const site = Astro.site ?? new URL('https://example.github.io');
+const fullTitle = page === 'home' ? `${s.siteName} – ${s.siteTag}` : `${title} – ${s.siteName}`;
+const canonical = page ? new URL(pagePath(page, lang), site).href : undefined;
+const altUk = page ? new URL(pagePath(page, 'uk'), site).href : undefined;
+const altEn = page ? new URL(pagePath(page, 'en'), site).href : undefined;
+const ogImage = new URL(u(`og/og-${lang}.png`), site).href;
+---
+
+<!doctype html>
+<html lang={lang === 'uk' ? 'uk' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {altUk && <link rel="alternate" hreflang="uk" href={altUk} />}
+    {altEn && <link rel="alternate" hreflang="en" href={altEn} />}
+    {altUk && <link rel="alternate" hreflang="x-default" href={altUk} />}
+    <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={u('apple-touch-icon.png')} />
+    <link rel="sitemap" href={u('sitemap.xml')} />
+    <meta name="theme-color" content="#f6f8fa" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={s.siteName} />
+    <meta property="og:title" content={page === 'home' ? s.siteName : title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={s.siteName} />
+    <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_GB'} />
+    <meta property="og:locale:alternate" content={lang === 'uk' ? 'en_GB' : 'uk_UA'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{s.skip}</a>
+    <Header lang={lang} page={page} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} page={page} />
+  </body>
+</html>

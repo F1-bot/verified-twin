@@ -1,0 +1,621 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import VerificationLoop from '../components/VerificationLoop.astro';
+import ConditionLegend from '../components/ConditionLegend.astro';
+import ArtFigure from '../components/ArtFigure.astro';
+import { type Lang, pagePath } from '../lib/i18n';
+
+import archWide from '../assets/figures/architecture-landscape.png';
+import archTall from '../assets/figures/architecture-portrait.png';
+import anatomy from '../assets/figures/agent-anatomy.png';
+import flowWide from '../assets/figures/verification-workflow-landscape.png';
+import flowTall from '../assets/figures/verification-workflow-portrait.png';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pubs = pagePath('publications', lang);
+const srcAgentic = `${pubs}#dolhopolov2026agentic`;
+const srcHitl = `${pubs}#matsiievskyi2026multimodal`;
+const srcInteraction = `${pubs}#matsiievskyi2026interaction`;
+const srcCracks = `${pubs}#bosenko2026cracks`;
+const srcRecover = `${pubs}#bosenko2026recoverability`;
+
+const c = {
+  uk: {
+    title: 'Метод',
+    lede: 'Як AI-агенти підтримують відповідність цифрового двійника реальному стану пошкодженого обʼєкта і де в цьому процесі інженер.',
+    gapLabel: 'Розрив',
+    gapTitle: 'Між моделлю і реальністю',
+    gap: [
+      'Цифровий двійник корисний лише тоді, коли його стан відповідає фізичному обʼєкту. У пошкоджених спорудах цей звʼязок рветься першим: тріщини, відколи, зміщення і прогини зʼявляються і розвиваються, а модель лишається такою, якою її запроєктували.',
+      'Компʼютерний зір і лазерне сканування вже вміють знаходити аномалії. Але тріщина на фото стає інженерним фактом лише тоді, коли її привʼязано до конкретного елемента моделі й оцінено її вплив на несучу здатність. Цю роботу, від сирих даних до перевіреного запису в моделі, проєкт доручає команді AI-агентів.',
+    ],
+    loopLabel: 'Цикл',
+    loopTitle: 'Цикл динамічної верифікації',
+    loopIntro: 'Кожне нове обстеження проходить один і той самий шлях. Двійник при цьому не лише приймає дані, а й підказує, що і де варто обстежити далі.',
+    archLabel: 'Архітектура',
+    archTitle: 'Пʼять рівнів системи',
+    layers: [
+      ['Фізичний рівень', 'Пошкоджені обʼєкти і роботизовані платформи: безпілотні літальні апарати та наземні роботи, зокрема робот на чотирьох опорах для обстеження інтерʼєрів. Платформи виконують команди, які формують вищі рівні.'],
+      ['Рівень сприйняття', 'Відбирає і обробляє зображення, хмари точок і термограми та виділяє первинні спостереження: виявлені тріщини, відколи, відхилення від проєктної геометрії.'],
+      ['Когнітивне ядро', 'Агенти на основі великих мовних моделей інтерпретують спостереження, відрізняють поверхневі дефекти від конструктивних і розвʼязують суперечності між даними різних джерел.'],
+      ['Рівень цифрового двійника', 'Довготривала памʼять системи: модель IFC з онтологією пошкоджень. Властивості елементів змінюються лише за узгодженим висновком агентів, а історія змін зберігається.'],
+      ['Прикладний рівень', 'Робоче місце інженера: панель стану обʼєкта, пояснення ходу міркувань агентів, підтвердження або відхилення критичних змін.'],
+    ],
+    figArch: 'Пʼятирівнева когнітивна архітектура верифікації цифрового двійника.',
+    figArchAlt: 'Схема з пʼяти рівнів: прикладний (інженер, панель аналітики, пояснення рішень), цифрового двійника (модель BIM IFC, онтологія пошкоджень, семантичні оновлення IFC), когнітивне ядро (агенти Спостерігач, Аналітик, Верифікатор), рівень сприйняття (розпізнавання зображень, мультимодальне злиття даних, обробка хмар точок LiDAR) і фізичний (БПЛА, пошкоджений обʼєкт, робот Unitree Go2).',
+    source: 'Джерело',
+    agentsLabel: 'Агенти',
+    agentsTitle: 'Бригада з трьох агентів',
+    agentsIntro: 'Ролі агентів повторюють поділ праці в бригаді обстеження: обстежувач, конструктор, головний інженер.',
+    agents: [
+      ['Спостерігач', 'Observer', 'Фільтрує зашумлені дані й визначає за двійником, які критичні елементи перевіряти першими, наприклад вузли ферм.'],
+      ['Аналітик', 'Analyst', 'Шукає пошкодження інструментами компʼютерного зору (YOLO, Mask R-CNN, SAM) і порівнює їх із глибиною з LiDAR, щоб відрізнити поверхневий дефект від конструктивного. Результат – гіпотеза пошкодження з оцінкою впевненості.'],
+      ['Верифікатор', 'Verifier', 'Звіряє гіпотезу з геометрією і даними BIM-моделі (матеріали, проєктні навантаження), відсіює несумісні висновки, за потреби просить додатковий вимір і записує підтверджений стан у модель IFC.'],
+    ],
+    anatomyText: 'Кожен агент має однакову будову: рушій міркувань на основі мовної моделі з покроковим ланцюжком міркувань, памʼять (поточний контекст і довготривалі знання, зокрема будівельні норми), набір інструментів (зір, BIM, просторовий аналіз, звʼязок з іншими агентами) і рівень виконання (звіти, оновлення двійника, сповіщення).',
+    figAnatomy: 'Будова автономного агента: міркування, памʼять, інструменти і виконання.',
+    figAnatomyAlt: 'Схема агента: модуль памʼяті (короткочасна і довготривала), вхідний інтерфейс (місія, сенсорні дані), рушій міркувань LLM з пʼятьма кроками ланцюжка міркувань, набір інструментів (зір, BIM, просторовий, аналіз, комунікація, протокол агент-агент JSON-RPC) і рівень виконання (повідомлення, оновлення двійника, звіт, сповіщення).',
+    protoTitle: 'Як агенти домовляються',
+    protoNote: 'Приклад обміну з публікації, ілюстративний сценарій.',
+    proto: [
+      ['Аналітик → Верифікатор', 'Гіпотеза: тріщина в Column_04, ширина 15 мм, поширення 2,3 м. Впевненість 0,92.'],
+      ['Верифікатор → Аналітик', 'Перевірка за BIM: Column_04 – несучий елемент. Дія: виміряти глибину тріщини за даними LiDAR (RANSAC).'],
+      ['Верифікатор → Двійник', 'IfcColumn.PropertySets["StructuralHealth"].DamageLevel = "Critical"'],
+      ['Інженер', 'Переглядає хід міркувань і підтверджує зміну.'],
+    ],
+    figFlow: 'Робочий процес: від події обстеження до запису в моделі IFC і підтвердження інженером.',
+    figFlowAlt: 'Схема процесу: рівень фізичного сприйняття (подія обстеження, збір даних), когнітивне ядро (Спостерігач, Аналітик, Верифікатор, протокол міркувань агент-агент, виклик інструментів через Model Context Protocol: детекція, сегментація, реєстрація хмар точок), рівень знань (автоматичний запис набору властивостей IFC, стан OK або пошкоджено, людина в контурі).',
+    ifcLabel: 'Двійник',
+    ifcTitle: 'Модель IFC як журнал стану',
+    ifc: [
+      'Основа двійника – інформаційна модель будівлі у відкритому стандарті IFC (Industry Foundation Classes). Це забезпечує сумісність з різним програмним забезпеченням і незалежність від одного постачальника.',
+      'Коли пошкодження виміряно, верифікатор знаходить відповідний конструктивний елемент у моделі за його унікальним ідентифікатором і додає до нього набір властивостей, наприклад Pset_DamageAssessment: тип пошкодження, координати, геометричні параметри, дату фіксації, рівень критичності. Так модель накопичує машиночитну історію стану кожного елемента.',
+    ],
+    scaleText: 'На схемах сайту стан елементів позначено чотирма категоріями технічного стану за ДСТУ 9273:2024 «Настанова щодо обстеження будівель і споруд для визначення та оцінювання їхнього технічного стану»: від «1» (нормальний) до «4» (аварійний). Штрихування позначає елементи, які ще не обстежено; це позначка сайту, не категорія стандарту. Колір завжди супроводжує номер категорії.',
+    hitlLabel: 'Людина в контурі',
+    hitlTitle: 'Рішення ухвалює інженер',
+    hitl: [
+      'Агенти не можуть брати на себе відповідальність за безпеку конструкцій. Тому система оцінює невизначеність власних висновків: якщо дані різних джерел узгоджені, зміна вноситься автоматично, а неоднозначні або потенційно критичні випадки передаються експерту для підтвердження, відхилення чи коригування.',
+      'Кожне оновлення двійника має джерело даних і запис ходу міркувань, тому його можна перевірити згодом.',
+    ],
+    hitlSources: 'Докладніше',
+    resLabel: 'Перші результати',
+    resTitle: 'Що вже перевірено',
+    resNote: 'Перші результати отримано на синтетичних або відкритих наборах даних. Перевірка на реальних обʼєктах запланована на етапі створення і апробації прототипу.',
+    resHead: ['Дослідження', 'Умови', 'Результат'],
+    resRows: [
+      ['Агентна верифікація пошкоджень', 'Синтетичний сценарій: пʼятиповерховий залізобетонний каркас, 34 елементи, шум і перекриття в хмарах точок', 'F1 = 0,91 (окрема модель YOLOv8-m без агентів: 0,79); 47 с на елемент проти приблизно 4,2 хв вручну; похибка суміщення 4,7 мм', srcAgentic],
+      ['Класифікація тріщин бетону', 'Глибинні ознаки SqueezeNet1.1 без донавчання, чотири класифікатори, 5-кратна крос-валідація', 'SVM: точність 99,6 % (найкраща конфігурація на класичних ознаках: 98,3 %)', srcCracks],
+      ['Оцінка можливості відновлення', 'Бінарна класифікація за табличними ознаками типу і тяжкості пошкоджень', 'Ансамблеві моделі точніші за лінійні; найкращий баланс метрик у Random Forest', srcRecover],
+    ],
+    toolsLabel: 'Інструменти',
+    toolsTitle: 'Методи за завданнями',
+    tools: [
+      ['Виявлення пошкоджень', 'Згорткові мережі YOLO; сегментація Mask R-CNN і SAM'],
+      ['Аналіз хмар точок', 'Кластеризація DBSCAN; пошук площин і відхилень RANSAC'],
+      ['Реєстрація і злиття даних', 'Фотограмметрія Structure from Motion; суміщення з BIM-моделлю алгоритмом ICP'],
+      ['Семантичне оновлення', 'IFC, IfcOpenShell, онтологія пошкоджень'],
+      ['Узгодження висновків агентів', 'BDI-архітектура агентів; нечітка логіка; теорія свідчень'],
+      ['Оцінка невизначеності', 'Monte Carlo Dropout для вибіркового залучення експерта'],
+      ['Перший прототип', 'Python, LangChain, AutoGen, GPT-4o, YOLOv8, SAM, Open3D'],
+    ],
+    toolsNote: 'Перелік методів подано за заявкою проєкту і першими публікаціями; він уточнюватиметься в ході досліджень.',
+  },
+  en: {
+    title: 'Method',
+    lede: 'How AI agents keep a digital twin consistent with the real condition of a damaged object, and where the engineer fits in.',
+    gapLabel: 'Gap',
+    gapTitle: 'Between the model and reality',
+    gap: [
+      'A digital twin is useful only when its state matches the physical object. In damaged structures this link breaks first: cracks, spalling, displacements and deflections appear and grow, while the model stays as it was designed.',
+      'Computer vision and laser scanning can already find anomalies. But a crack in a photo becomes an engineering fact only when it is bound to a specific element of the model and its effect on load-bearing capacity is assessed. The project gives this work, from raw data to a verified record in the model, to a team of AI agents.',
+    ],
+    loopLabel: 'Loop',
+    loopTitle: 'The dynamic verification loop',
+    loopIntro: 'Every new survey follows the same path. The twin does not only receive data: it also suggests what should be surveyed next, and where.',
+    archLabel: 'Architecture',
+    archTitle: 'Five layers of the system',
+    layers: [
+      ['Physical layer', 'Damaged objects and robotic platforms: unmanned aerial vehicles and ground robots, including a quadruped robot for interiors. The platforms carry out commands formed by the upper layers.'],
+      ['Perception layer', 'Selects and processes images, point clouds and thermograms and extracts first observations: detected cracks, spalling, deviations from the design geometry.'],
+      ['Cognitive core', 'Agents based on large language models interpret the observations, tell superficial defects from structural ones and resolve contradictions between data sources.'],
+      ['Digital twin layer', 'The long-term memory of the system: an IFC model with a damage ontology. Element properties change only on a consistent conclusion of the agents, and the history of changes is kept.'],
+      ['Application layer', 'The engineer’s workspace: a condition dashboard, explanations of the agents’ reasoning, confirmation or rejection of critical changes.'],
+    ],
+    figArch: 'Five-layer cognitive architecture for digital twin verification.',
+    figArchAlt: 'Diagram of five layers: application (engineer, analytics dashboard, explainable decision support), digital twin (BIM IFC model, damage ontology, IFC semantic updates), cognitive core (Observer, Analyst and Verifier agents), perception (image recognition, multimodal data fusion, LiDAR point cloud processing) and physical (UAV, damaged object, Unitree Go2 robot).',
+    source: 'Source',
+    agentsLabel: 'Agents',
+    agentsTitle: 'A crew of three agents',
+    agentsIntro: 'The agents’ roles mirror the division of labour in an inspection crew: surveyor, structural engineer, chief engineer.',
+    agents: [
+      ['Observer', 'Observer', 'Filters noisy data and uses the twin to decide which critical elements to check first, such as truss connections.'],
+      ['Analyst', 'Analyst', 'Looks for damage with computer-vision tools (YOLO, Mask R-CNN, SAM) and compares it with LiDAR depth to tell superficial defects from structural ones. The output is a damage hypothesis with a confidence score.'],
+      ['Verifier', 'Verifier', 'Checks the hypothesis against the BIM geometry and metadata (materials, design loads), filters out inconsistent findings, asks for an extra measurement when needed and writes the confirmed condition to the IFC model.'],
+    ],
+    anatomyText: 'Every agent has the same anatomy: a reasoning engine based on a language model with a step-by-step chain of thought, memory (current context and long-term knowledge, including building codes), a toolbox (vision, BIM, spatial analysis, communication with other agents) and an execution layer (reports, twin updates, alerts).',
+    figAnatomy: 'Anatomy of an autonomous agent: reasoning, memory, tools and execution.',
+    figAnatomyAlt: 'Diagram of an agent: memory module (short-term and long-term), input interface (task mission, sensory percepts), LLM reasoning engine with a five-step chain of thought, action toolbox (vision, BIM, spatial, analysis, communication, agent-to-agent JSON-RPC protocol) and execution layer (collaborative message, digital twin update, analysis report, alert).',
+    protoTitle: 'How the agents agree',
+    protoNote: 'Example exchange from the paper, illustrative scenario.',
+    proto: [
+      ['Analyst → Verifier', 'Hypothesis: crack in Column_04, width 15 mm, propagation 2.3 m. Confidence 0.92.'],
+      ['Verifier → Analyst', 'BIM cross-check: Column_04 is a load-bearing element. Action: measure crack depth from LiDAR data (RANSAC).'],
+      ['Verifier → Twin', 'IfcColumn.PropertySets["StructuralHealth"].DamageLevel = "Critical"'],
+      ['Engineer', 'Reviews the reasoning trace and confirms the change.'],
+    ],
+    figFlow: 'Workflow: from a sensing event to a record in the IFC model and confirmation by an engineer.',
+    figFlowAlt: 'Workflow diagram: physical sensing layer (sensing event, raw data acquisition), cognitive core (Observer, Analyst, Verifier, agent-to-agent reasoning protocol, tool execution via the Model Context Protocol: object detection, segmentation, point cloud registration), knowledge layer (automated IFC property set injection, status OK or damaged, human in the loop).',
+    ifcLabel: 'Twin',
+    ifcTitle: 'The IFC model as a condition log',
+    ifc: [
+      'The twin is built on a building information model in the open IFC standard (Industry Foundation Classes). This keeps it compatible with different software and independent of a single vendor.',
+      'Once damage is measured, the Verifier finds the structural element in the model by its unique identifier and adds a property set to it, for example Pset_DamageAssessment: damage type, coordinates, geometric parameters, date of detection, criticality. The model thus accumulates a machine-readable history of the condition of every element.',
+    ],
+    scaleText: 'On this site the condition of elements is shown with the four technical condition categories of the Ukrainian standard DSTU 9273:2024 (guidance on inspecting buildings and structures to assess their technical condition), from 1 (normal) to 4 (emergency). The English names are our translation. Hatching marks elements not yet inspected; it is a mark of this site, not a category of the standard. Colour always comes with the category number.',
+    hitlLabel: 'Human in the loop',
+    hitlTitle: 'The engineer makes the decision',
+    hitl: [
+      'Agents cannot take responsibility for structural safety. The system therefore estimates the uncertainty of its own conclusions: when data from different sources agree, the change is applied automatically, while ambiguous or potentially critical cases go to an expert to confirm, reject or correct.',
+      'Every update of the twin has a data source and a recorded reasoning trace, so it can be checked later.',
+    ],
+    hitlSources: 'More detail',
+    resLabel: 'First results',
+    resTitle: 'What has been tested so far',
+    resNote: 'The first results come from synthetic or open datasets. Testing on real objects is planned for the prototype and field-testing stage.',
+    resHead: ['Study', 'Setting', 'Result'],
+    resRows: [
+      ['Agentic damage verification', 'Synthetic scenario: five-storey reinforced-concrete frame, 34 elements, noise and occlusions in point clouds', 'F1 = 0.91 (standalone YOLOv8-m without agents: 0.79); 47 s per element against about 4.2 min manually; registration error 4.7 mm', srcAgentic],
+      ['Concrete crack classification', 'Frozen SqueezeNet1.1 deep features, four classifiers, 5-fold cross-validation', 'SVM: 99.6 % accuracy (best classical-feature configuration: 98.3 %)', srcCracks],
+      ['Recoverability assessment', 'Binary classification over tabular features of damage type and severity', 'Ensemble models outperform linear ones; Random Forest gives the best balance of metrics', srcRecover],
+    ],
+    toolsLabel: 'Tools',
+    toolsTitle: 'Methods by task',
+    tools: [
+      ['Damage detection', 'YOLO convolutional networks; Mask R-CNN and SAM segmentation'],
+      ['Point cloud analysis', 'DBSCAN clustering; RANSAC for planes and deviations'],
+      ['Registration and data fusion', 'Structure from Motion photogrammetry; alignment with the BIM model by ICP'],
+      ['Semantic updating', 'IFC, IfcOpenShell, damage ontology'],
+      ['Reconciling agent conclusions', 'BDI agent architecture; fuzzy logic; evidence theory'],
+      ['Uncertainty estimation', 'Monte Carlo Dropout for selective expert involvement'],
+      ['First prototype', 'Python, LangChain, AutoGen, GPT-4o, YOLOv8, SAM, Open3D'],
+    ],
+    toolsNote: 'Methods are listed according to the project application and the first publications; the list will be refined as the research progresses.',
+  },
+}[lang];
+
+const credit = 'Dolhopolov S., Honcharenko T., Dudnyk Y., Hots V., Fesan A., Batyr N. Agentic AI-Driven Architecture for Dynamic Verification of Infrastructure Digital Twins. IEEE SIST 2026.';
+const creditDoi = '10.1109/SIST61674.2026.11596258';
+---
+
+<Base lang={lang} page="method" title={c.title} description={c.lede}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">{lang === 'uk' ? 'Аркуш 03' : 'Sheet 03'}</p>
+      <h1>{c.title}</h1>
+      <p class="lede">{c.lede}</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="gap">
+    <div class="wrap">
+      <SectionHead no="01" label={c.gapLabel} title={c.gapTitle} id="gap" />
+      <div class="prose">{c.gap.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section section--sunk" aria-labelledby="loop">
+    <div class="wrap">
+      <SectionHead no="02" label={c.loopLabel} title={c.loopTitle} id="loop">
+        <p>{c.loopIntro}</p>
+      </SectionHead>
+      <VerificationLoop lang={lang} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="architecture">
+    <div class="wrap">
+      <SectionHead no="03" label={c.archLabel} title={c.archTitle} id="architecture" />
+      <ol class="layers" reversed>
+        {
+          [...c.layers].reverse().map(([name, text], i) => (
+            <li>
+              <span class="layers__no data">L{5 - i}</span>
+              <div>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <figure class="figure method-fig">
+        <div class="figure__frame">
+          <ArtFigure wide={archWide} tall={archTall} alt={c.figArchAlt} />
+        </div>
+        <figcaption>
+          {c.figArch}
+          {c.source}: {credit} <a class="data" href={`https://doi.org/${creditDoi}`}>DOI {creditDoi}</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="agents">
+    <div class="wrap">
+      <SectionHead no="04" label={c.agentsLabel} title={c.agentsTitle} id="agents">
+        <p>{c.agentsIntro}</p>
+      </SectionHead>
+      <dl class="agents">
+        {
+          c.agents.map(([name, en, text], i) => (
+            <div class="agents__item">
+              <dt>
+                <span class="data">A{i + 1}</span>
+                <span class="agents__name">{name}</span>
+                {lang === 'uk' && (
+                  <span class="agents__en" lang="en">
+                    {en} agent
+                  </span>
+                )}
+              </dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="anatomy">
+        <div class="prose">
+          <p>{c.anatomyText}</p>
+        </div>
+        <figure class="figure">
+          <div class="figure__frame">
+            <ArtFigure wide={anatomy} alt={c.figAnatomyAlt} maxWidth={1400} />
+          </div>
+          <figcaption>
+            {c.figAnatomy}
+            {c.source}: Dolhopolov et al., IEEE SIST 2026.
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3 class="proto-title">{c.protoTitle}</h3>
+      <ol class="proto" aria-label={c.protoTitle}>
+        {
+          c.proto.map(([who, msg]) => (
+            <li>
+              <span class="proto__who">{who}</span>
+              <span class="proto__msg">{msg}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="note">{c.protoNote}</p>
+
+      <figure class="figure method-fig">
+        <div class="figure__frame">
+          <ArtFigure wide={flowWide} tall={flowTall} alt={c.figFlowAlt} />
+        </div>
+        <figcaption>
+          {c.figFlow}
+          {c.source}: Dolhopolov et al., IEEE SIST 2026.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ifc">
+    <div class="wrap ifc">
+      <div>
+        <SectionHead no="05" label={c.ifcLabel} title={c.ifcTitle} id="ifc" />
+        <div class="prose">{c.ifc.map((p) => <p>{p}</p>)}</div>
+      </div>
+      <aside class="ifc__scale">
+        <pre class="ifc__pset" lang="en"><code>{`IfcColumn  #C3.2
+Pset_DamageAssessment
+  DamageType      Crack, Spalling
+  Location        x, y, z
+  Width           2.1 mm
+  Displacement    12 mm
+  DetectedOn      t2
+  Criticality     4
+  VerifiedBy      Engineer`}</code></pre>
+        <ConditionLegend lang={lang} />
+        <p class="note">{c.scaleText}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="hitl">
+    <div class="wrap">
+      <SectionHead no="06" label={c.hitlLabel} title={c.hitlTitle} id="hitl" />
+      <div class="prose">
+        {c.hitl.map((p) => <p>{p}</p>)}
+        <p class="note">
+          {c.hitlSources}: <a href={srcHitl}>IEEE SIST 2026</a>, <a href={srcInteraction}>{lang === 'uk' ? 'Управління розвитком складних систем, № 67' : 'Management of Development of Complex Systems, No. 67'}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="results">
+    <div class="wrap">
+      <SectionHead no="07" label={c.resLabel} title={c.resTitle} id="results">
+        <p>{c.resNote}</p>
+      </SectionHead>
+      <div class="table-wrap">
+        <table class="spec results-table">
+          <thead>
+            <tr>
+              {c.resHead.map((h) => <th scope="col">{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              c.resRows.map(([study, setting, result, href]) => (
+                <tr>
+                  <th scope="row">
+                    <a href={href}>{study}</a>
+                  </th>
+                  <td>{setting}</td>
+                  <td>{result}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tools">
+    <div class="wrap">
+      <SectionHead no="08" label={c.toolsLabel} title={c.toolsTitle} id="tools" />
+      <dl class="tools">
+        {
+          c.tools.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="note">{c.toolsNote}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .section--sunk {
+    background: var(--paper-sunk);
+  }
+  .note {
+    font-size: 0.88rem;
+    color: var(--ink-3);
+    max-width: var(--measure);
+  }
+  .layers {
+    list-style: none;
+    margin: 0 0 var(--space-2xl);
+    padding: 0;
+    display: grid;
+    border: 1px solid var(--ink);
+  }
+  .layers li {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg) var(--space-md) 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .layers li:first-child {
+    border-top: 0;
+  }
+  .layers li:nth-child(2) {
+    background: var(--blue-wash);
+  }
+  .layers__no {
+    display: grid;
+    place-items: start center;
+    padding-top: 0.2rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-right: 1px solid var(--rule);
+  }
+  .layers h3 {
+    font-size: 1.02rem;
+    margin-bottom: 0.2rem;
+  }
+  .layers p {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+  .method-fig {
+    margin-top: var(--space-xl);
+  }
+  .method-fig :global(img) {
+    width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+  }
+
+  .agents {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .agents__item {
+    display: grid;
+    gap: 0.4rem var(--space-xl);
+    padding-block: var(--space-lg);
+    border-bottom: 1px solid var(--rule);
+  }
+  .agents dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+  .agents dt .data {
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+  .agents__name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .agents__en {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .agents dd {
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .anatomy {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-2xl);
+    align-items: start;
+  }
+  .anatomy :global(img) {
+    width: 100%;
+  }
+
+  .proto-title {
+    margin-top: var(--space-3xl);
+    margin-bottom: var(--space-md);
+  }
+  .proto {
+    list-style: none;
+    margin: 0 0 var(--space-sm);
+    padding: 0;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-raised);
+    font-family: var(--font-data);
+    font-stretch: 87.5%;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    max-width: 62rem;
+  }
+  .proto li {
+    display: grid;
+    gap: 0.2rem 1.5rem;
+    padding: 0.7rem 0.9rem;
+    border-top: 1px solid var(--rule);
+  }
+  .proto li:first-child {
+    border-top: 0;
+  }
+  .proto__who {
+    color: var(--blue-deep);
+    font-weight: 600;
+  }
+  .proto__msg {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .ifc {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .ifc__scale {
+    display: grid;
+    gap: var(--space-lg);
+    align-content: start;
+  }
+  .ifc__pset {
+    margin: 0;
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--blue);
+    background: var(--blue-wash);
+    font-family: var(--font-data);
+    font-stretch: 87.5%;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .results-table {
+    min-width: 40rem;
+  }
+  .results-table thead th {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-top: 1px solid var(--ink);
+  }
+  .results-table tbody th {
+    width: 24%;
+    font-family: var(--font-display);
+    font-weight: 560;
+  }
+  .results-table td {
+    font-size: 0.93rem;
+  }
+
+  .tools {
+    margin: 0 0 var(--space-lg);
+    display: grid;
+    border-top: 1px solid var(--rule);
+    max-width: 62rem;
+  }
+  .tools div {
+    display: grid;
+    gap: 0.2rem var(--space-xl);
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tools dt {
+    font-family: var(--font-display);
+    font-weight: 560;
+  }
+  .tools dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 48rem) {
+    .agents__item,
+    .tools div {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+    .agents dt {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .proto li {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .anatomy {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .ifc {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+  }
+</style>

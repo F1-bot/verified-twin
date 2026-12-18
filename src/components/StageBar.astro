@@ -1,0 +1,197 @@
+---
+import { type Lang, BUILD_DATE, numericDate, strings } from '../lib/i18n';
+import { getStages } from '../lib/timeline';
+
+interface Props {
+  lang: Lang;
+  showTitles?: boolean;
+}
+const { lang, showTitles = false } = Astro.props;
+const s = strings(lang);
+const stages = await getStages();
+
+const monthIndex = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return y * 12 + (m - 1);
+};
+const start = monthIndex(stages[0].start);
+const end = monthIndex(stages[stages.length - 1].end) + 1;
+const span = end - start;
+const [ty, tm, td] = BUILD_DATE.split('-').map(Number);
+const now = ty * 12 + (tm - 1) + (td - 1) / 31;
+const nowPct = ((now - start) / span) * 100;
+const showNow = nowPct > 0 && nowPct < 100;
+
+const segs = stages.map((st) => {
+  const a = monthIndex(st.start);
+  const b = monthIndex(st.end) + 1;
+  const fill = st.status === 'done' ? 100 : st.status === 'planned' ? 0 : Math.max(0, Math.min(100, ((now - a) / (b - a)) * 100));
+  return { ...st, grow: b - a, fill };
+});
+const years: { y: number; pct: number }[] = [];
+for (let y = Math.ceil(start / 12); y * 12 < end; y++) {
+  const pct = ((y * 12 - start) / span) * 100;
+  if (pct >= 0) years.push({ y, pct });
+}
+const statusText = { done: s.done, current: s.current, planned: s.planned };
+---
+
+<div class="stagebar">
+  <ol class="stagebar__track">
+    {
+      segs.map((st) => (
+        <li class="stagebar__seg" data-status={st.status} style={`flex-grow:${st.grow}`}>
+          <span class="stagebar__fill" style={`width:${st.fill.toFixed(1)}%`} aria-hidden="true" />
+          <span class="stagebar__head">
+            <span class="data">
+              {s.stage} {st.n}
+            </span>
+            <span class="stagebar__status">{statusText[st.status]}</span>
+          </span>
+          <span class="stagebar__dates data">
+            {numericDate(st.start)} – {numericDate(st.end)}
+          </span>
+          {showTitles && <span class="stagebar__title">{lang === 'uk' ? st.uk : st.en}</span>}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="stagebar__scale" aria-hidden="true">
+    {
+      years.map((y) => (
+        <span class="stagebar__year data" style={`left:${y.pct.toFixed(2)}%`}>
+          {y.y}
+        </span>
+      ))
+    }
+    {
+      showNow && (
+        <span class="stagebar__now" style={`left:${nowPct.toFixed(2)}%`}>
+          <span class="data">{numericDate(BUILD_DATE)}</span>
+        </span>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .stagebar {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .stagebar__track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stagebar__seg {
+    position: relative;
+    flex-basis: auto;
+    min-width: 0;
+    border: 1px solid var(--ink);
+    padding: 0.55rem 0.7rem 0.6rem;
+    display: grid;
+    gap: 0.15rem;
+    background: var(--paper-raised);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .stagebar__seg[data-status='planned'] {
+    border-style: dashed;
+    border-color: var(--rule-strong);
+    background:
+      repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklch, var(--ink) 7%, transparent) 6px 7px),
+      var(--paper-raised);
+  }
+  .stagebar__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--blue-wash);
+    z-index: -1;
+  }
+  .stagebar__seg[data-status='planned'] .stagebar__fill {
+    display: none;
+  }
+  .stagebar__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  .stagebar__head .data {
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+  .stagebar__status {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+  .stagebar__dates {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .stagebar__title {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    line-height: 1.35;
+    margin-top: 0.2rem;
+  }
+  .stagebar__scale {
+    display: none;
+    position: relative;
+    height: 2.5rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .stagebar__year {
+    position: absolute;
+    top: 0;
+    padding-left: 0.3rem;
+    border-left: 1px solid var(--rule-strong);
+    height: 0.9rem;
+    font-size: 0.7rem;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+  .stagebar__now {
+    position: absolute;
+    top: -2px;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+  }
+  .stagebar__now::before {
+    content: '';
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 7px solid var(--blue);
+  }
+  .stagebar__now .data {
+    margin-top: 0.55rem;
+    font-size: 0.68rem;
+    color: var(--blue-deep);
+    background: var(--paper);
+    padding-inline: 0.2rem;
+  }
+
+  @media (min-width: 40rem) {
+    .stagebar__track {
+      flex-direction: row;
+      gap: 0;
+    }
+    .stagebar__seg {
+      flex-basis: 0;
+    }
+    .stagebar__seg + .stagebar__seg {
+      margin-left: -1px;
+    }
+    .stagebar__scale {
+      display: block;
+    }
+  }
+</style>

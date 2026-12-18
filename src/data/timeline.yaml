@@ -1,0 +1,21 @@
+# ХРОНІКА ПРОЄКТУ
+# ===============
+# Тут лише події, яких немає в інших файлах: реєстрація, звіти, новини.
+# Публікації (publications.yaml), доповіді (talks.yaml) та етапи (project.yaml)
+# потрапляють у хроніку автоматично.
+#
+# Поля:
+#   id    – коротке латинське імʼя
+#   date  – РРРР-ММ-ДД або РРРР-ММ
+#   kind  – milestone (віха) | report (звіт) | news (новина) | stage (етап)
+#   title – заголовок; text – 1–2 речення (необовʼязково); link – посилання (необовʼязково)
+
+- id: registration
+  date: "2026-02-03"
+  kind: milestone
+  title:
+    uk: "Державна реєстрація науково-дослідної роботи № 0126U001450"
+    en: "State registration of the research project No. 0126U001450"
+  text:
+    uk: "Замовник – Міністерство освіти і науки України, виконавець – КНУБА. Фінансування із загального фонду державного бюджету на 2026–2028 роки."
+    en: "Customer: Ministry of Education and Science of Ukraine; contractor: KNUBA. Funded from the general fund of the State Budget for 2026–2028."

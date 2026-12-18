@@ -1,0 +1,356 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import StageBar from '../components/StageBar.astro';
+import { type Lang, formatDate, formatRange, pagePath, strings, t } from '../lib/i18n';
+import { getStages } from '../lib/timeline';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const get = async (id: string) => (await getEntry('project', id))!.data as Record<string, any>;
+const title = await get('title');
+const reg = await get('registration');
+const aim = await get('aim');
+const tasks = (await get('tasks')).items as Record<string, string>[];
+const results = (await get('results')).items as Record<string, string>[];
+const targets = (await get('targets')).items as { task: number; uk: string; en: string }[];
+const openScience = (await get('open_science')).items as Record<string, string>[];
+const stages = await getStages();
+
+const c = {
+  uk: {
+    title: 'Про проєкт',
+    lede: 'Прикладне наукове дослідження КНУБА на замовлення Міністерства освіти і науки України, 2026–2028.',
+    official: 'Повна назва',
+    problemLabel: 'Проблема',
+    problemTitle: 'Чому потрібна динамічна верифікація',
+    problem: [
+      'Масштаб руйнувань в Україні вимагає швидкої та обʼєктивної оцінки стану тисяч обʼєктів. Чинна практика обстеження переважно ручна і пообʼєктна: вона повільна, небезпечна для фахівців і дає оцінки, які важко порівняти між собою.',
+      'Цифрові двійники на основі BIM могли б стати єдиним джерелом даних про обʼєкт, але більшість із них пасивні: «цифрові тіні» без автоматизованого звʼязку з фізичним обʼєктом. Вони швидко застарівають і не відображають, як змінюється стан пошкодженої конструкції. Бракує інструментів, які автоматично перевіряли б і оновлювали двійник за новими даними.',
+    ],
+    aimLabel: 'Мета',
+    aimTitle: 'Мета роботи',
+    approach: 'Глобальна задача верифікації розкладається на менші, які виконують спеціалізовані автономні AI-агенти. Агенти обʼєднують різнорідні дані (фотограмметрія, LiDAR), звіряють їх з еталонною моделлю IFC і записують перевірений стан у двійник. Інженер залишається в контурі прийняття рішень.',
+    tasksLabel: 'Завдання',
+    tasksTitle: 'Шість завдань дослідження',
+    target: 'Цільовий показник',
+    resultsLabel: 'Результати',
+    resultsTitle: 'Очікувані результати',
+    stagesLabel: 'Етапи',
+    stagesTitle: 'Три етапи, три звіти',
+    regLabel: 'Реєстрація',
+    regTitle: 'Реєстраційні дані',
+    regCaption: 'За реєстраційною карткою науково-дослідної роботи',
+    rows: {
+      number: 'Державний реєстраційний номер',
+      registered: 'Дата реєстрації',
+      access: 'Особливі позначки',
+      kind: 'Вид роботи',
+      basis: 'Підстава',
+      customer: 'Замовник',
+      contractor: 'Виконавець',
+      lead: 'Керівник роботи',
+      period: 'Термін виконання',
+      source: 'Джерело фінансування',
+      priority: 'Пріоритетний напрям',
+      field: 'Галузь застосування',
+      outputs: 'Очікувані результати',
+      udc: 'Індекс УДК',
+    },
+    osLabel: 'Відкрита наука',
+    osTitle: 'Відкриті публікації, дані і код',
+    osNote: 'Зобовʼязання із заявки проєкту. Набори даних і код будуть опубліковані після підготовки; посилання зʼявляться на цьому сайті.',
+    sources: 'Відомості взято з реєстраційної картки ДіР № 0126U001450 і заявки проєкту.',
+  },
+  en: {
+    title: 'About the project',
+    lede: 'An applied research project of KNUBA commissioned by the Ministry of Education and Science of Ukraine, 2026–2028.',
+    official: 'Official title',
+    problemLabel: 'Problem',
+    problemTitle: 'Why dynamic verification is needed',
+    problem: [
+      'The scale of destruction in Ukraine calls for a fast and objective assessment of thousands of objects. Current inspection practice is mostly manual and object-by-object: it is slow, dangerous for specialists and produces assessments that are hard to compare.',
+      'BIM-based digital twins could become the single source of data about an object, but most of them are passive: “digital shadows” without an automated link to the physical object. They quickly become outdated and do not reflect how the condition of a damaged structure changes. What is missing are tools that automatically check and update the twin with new data.',
+    ],
+    aimLabel: 'Aim',
+    aimTitle: 'Aim of the project',
+    approach: 'The overall verification task is split into smaller ones carried out by specialised autonomous AI agents. The agents combine heterogeneous data (photogrammetry, LiDAR), check it against the reference IFC model and write the verified condition into the twin. The engineer stays in the decision loop.',
+    tasksLabel: 'Tasks',
+    tasksTitle: 'Six research tasks',
+    target: 'Target indicator',
+    resultsLabel: 'Results',
+    resultsTitle: 'Expected results',
+    stagesLabel: 'Stages',
+    stagesTitle: 'Three stages, three reports',
+    regLabel: 'Registration',
+    regTitle: 'Registration details',
+    regCaption: 'From the state registration card of the research project',
+    rows: {
+      number: 'State registration number',
+      registered: 'Registered on',
+      access: 'Access',
+      kind: 'Type of work',
+      basis: 'Basis',
+      customer: 'Customer',
+      contractor: 'Contractor',
+      lead: 'Principal investigator',
+      period: 'Period',
+      source: 'Source of funding',
+      priority: 'Priority area',
+      field: 'Field of application',
+      outputs: 'Expected outputs',
+      udc: 'UDC',
+    },
+    osLabel: 'Open science',
+    osTitle: 'Open publications, data and code',
+    osNote: 'Commitments from the project application. Datasets and code will be released once prepared; links will appear on this site.',
+    sources: 'Based on the state registration card No. 0126U001450 and the project application.',
+  },
+}[lang];
+const r = c.rows;
+---
+
+<Base lang={lang} page="project" title={c.title} description={c.lede}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">{s.researchCode} {reg.number}</p>
+      <h1>{c.title}</h1>
+      <p class="lede">{c.lede}</p>
+      <p class="official">
+        <span class="label">{c.official}</span>
+        <span lang="uk">{title.uk}</span>
+        <span lang="en">{title.en}</span>
+      </p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="problem">
+    <div class="wrap">
+      <SectionHead no="01" label={c.problemLabel} title={c.problemTitle} id="problem" />
+      <div class="prose">{c.problem.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="aim">
+    <div class="wrap">
+      <SectionHead no="02" label={c.aimLabel} title={c.aimTitle} id="aim" />
+      <blockquote class="aim">
+        <p>{t(aim, lang)}</p>
+      </blockquote>
+      <div class="prose approach"><p>{c.approach}</p></div>
+      <p class="more"><a href={pagePath('method', lang)}>{s.nav.method}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tasks">
+    <div class="wrap">
+      <SectionHead no="03" label={c.tasksLabel} title={c.tasksTitle} id="tasks" />
+      <ol class="tasks">
+        {
+          tasks.map((task, i) => {
+            const tg = targets.filter((x) => x.task === i + 1);
+            return (
+              <li>
+                <span class="tasks__no data">{String(i + 1).padStart(2, '0')}</span>
+                <div class="tasks__body">
+                  <p>{t(task, lang)}</p>
+                  {tg.map((x) => (
+                    <p class="tasks__target">
+                      <span class="label">{c.target}</span> {t(x, lang)}
+                    </p>
+                  ))}
+                </div>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="results">
+    <div class="wrap">
+      <SectionHead no="04" label={c.resultsLabel} title={c.resultsTitle} id="results" />
+      <ul class="results">
+        {results.map((x) => <li>{t(x, lang)}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="stages">
+    <div class="wrap">
+      <SectionHead no="05" label={c.stagesLabel} title={c.stagesTitle} id="stages" />
+      <StageBar lang={lang} showTitles />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="registration">
+    <div class="wrap">
+      <SectionHead no="06" label={c.regLabel} title={c.regTitle} id="registration" />
+      <div class="table-wrap">
+        <table class="spec">
+          <caption class="label">{c.regCaption}</caption>
+          <tbody>
+            <tr><th scope="row">{r.number}</th><td class="data">{reg.number}</td></tr>
+            <tr><th scope="row">{r.registered}</th><td>{formatDate(reg.registered, lang)}</td></tr>
+            <tr><th scope="row">{r.access}</th><td>{t(reg.access, lang)}</td></tr>
+            <tr><th scope="row">{r.kind}</th><td>{t(reg.kind, lang)}</td></tr>
+            <tr><th scope="row">{r.basis}</th><td>{t(reg.basis, lang)}</td></tr>
+            <tr><th scope="row">{r.customer}</th><td>{t(reg.customer, lang)}</td></tr>
+            <tr><th scope="row">{r.contractor}</th><td>{t(reg.contractor, lang)}</td></tr>
+            <tr>
+              <th scope="row">{r.lead}</th>
+              <td>
+                {t(reg.lead, lang)}, ORCID <a class="data" href={`https://orcid.org/${reg.lead_orcid}`}>{reg.lead_orcid}</a>
+              </td>
+            </tr>
+            <tr><th scope="row">{r.period}</th><td>{formatRange(reg.start, reg.end, lang)}</td></tr>
+            <tr><th scope="row">{r.source}</th><td>{t(reg.funding_source, lang)}</td></tr>
+            <tr><th scope="row">{r.priority}</th><td>{t(reg.priority, lang)}</td></tr>
+            <tr><th scope="row">{r.field}</th><td>{t(reg.field, lang)}</td></tr>
+            <tr><th scope="row">{r.outputs}</th><td>{t(reg.expected_outputs, lang)}</td></tr>
+            <tr><th scope="row">{r.udc}</th><td class="data">{reg.udc}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="open-science">
+    <div class="wrap">
+      <SectionHead no="07" label={c.osLabel} title={c.osTitle} id="open-science">
+        <p>{c.osNote}</p>
+      </SectionHead>
+      <ul class="results results--plain">
+        {openScience.map((x) => <li>{t(x, lang)}</li>)}
+      </ul>
+      <p class="sources">{c.sources}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .official {
+    display: grid;
+    gap: 0.2rem;
+    max-width: 60rem;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--ink-2);
+    background: color-mix(in oklch, var(--paper) 88%, transparent);
+  }
+  .official .label {
+    margin-bottom: 0.2rem;
+  }
+  .aim {
+    margin: 0;
+    max-width: 52rem;
+    padding: var(--space-lg) 0 var(--space-lg) var(--space-lg);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  .aim p {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+    font-weight: 440;
+    line-height: 1.4;
+  }
+  .approach {
+    margin-top: var(--space-xl);
+  }
+  .more {
+    margin-top: var(--space-lg);
+    font-family: var(--font-display);
+    font-weight: 520;
+  }
+  .tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tasks li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-md);
+    padding-block: var(--space-lg);
+    border-top: 1px solid var(--rule);
+  }
+  .tasks__no {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    padding-top: 0.15rem;
+  }
+  .tasks__body {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: var(--measure);
+  }
+  .tasks__target {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    padding: 0.5rem 0.7rem;
+    background: var(--paper-sunk);
+    border: 1px solid var(--rule);
+  }
+  .tasks__target .label {
+    display: block;
+    font-size: 0.66rem;
+    margin-bottom: 0.1rem;
+  }
+  .results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0;
+    max-width: 56rem;
+    counter-reset: res;
+  }
+  .results li {
+    counter-increment: res;
+    position: relative;
+    padding: var(--space-md) 0 var(--space-md) 3rem;
+    border-top: 1px solid var(--rule);
+  }
+  .results li::before {
+    content: counter(res, upper-alpha);
+    position: absolute;
+    left: 0;
+    top: var(--space-md);
+    width: 1.8rem;
+    height: 1.8rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .results--plain li::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    top: calc(var(--space-md) + 0.55rem);
+    left: 0.6rem;
+    border-radius: 0;
+    background: var(--ink);
+  }
+  .table-wrap {
+    max-width: 62rem;
+    overflow-x: auto;
+  }
+  .sources {
+    margin-top: var(--space-xl);
+    font-size: 0.88rem;
+    color: var(--ink-3);
+  }
+</style>

@@ -1,0 +1,492 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { FALLBACK_FORMAT, PICTURE_FORMATS, widthsFor } from '../lib/images';
+import Base from '../layouts/Base.astro';
+import FacadeTwin from '../components/FacadeTwin.astro';
+import VerificationLoop from '../components/VerificationLoop.astro';
+import SectionHead from '../components/SectionHead.astro';
+import PubEntry from '../components/PubEntry.astro';
+import StageBar from '../components/StageBar.astro';
+import TimelineList from '../components/TimelineList.astro';
+import { type Lang, BUILD_DATE, formatDate, formatRange, pagePath, startOf, strings, t } from '../lib/i18n';
+import { getPublications, getTeam, teamSurnames } from '../lib/publications';
+import { getTimeline } from '../lib/timeline';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const title = (await getEntry('project', 'title'))!.data as Record<string, string>;
+const reg = (await getEntry('project', 'registration'))!.data as Record<string, any>;
+const contact = (await getEntry('project', 'contact'))!.data as Record<string, any>;
+const pubs = await getPublications();
+const team = await getTeam();
+const surnames = teamSurnames(team);
+const projectPubs = pubs.filter((p) => p.data.relation === 'project');
+const talks = (await getCollection('talks')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const talk = talks.find((x) => x.data.kind === 'talk');
+const timeline = (await getTimeline(lang)).filter((i) => startOf(i.date) <= BUILD_DATE).reverse().slice(0, 5);
+
+const c = {
+  uk: {
+    eyebrow: 'Перевірений двійник: прикладне наукове дослідження, 2026–2028',
+    lede: 'Цифровий двійник пошкодженої будівлі має відповідати її реальному стану, а не проєкту чи останньому обстеженню. Ми розробляємо систему, у якій AI-агенти перевіряють модель за даними з дронів, LiDAR і тепловізорів, а інженер підтверджує висновки.',
+    ctaProject: 'Про проєкт',
+    ctaMethod: 'Як це працює',
+    facts: [
+      ['Держреєстрація', `№ ${reg.number} від ${formatDate(reg.registered, 'uk')}`],
+      ['Замовник', 'Міністерство освіти і науки України'],
+      ['Виконавець', 'КНУБА, кафедра інформаційних технологій'],
+      ['Термін', formatRange(reg.start, reg.end, 'uk')],
+    ],
+    problemNo: '01',
+    problemLabel: 'Проблема',
+    problemTitle: 'Двійник, що не знає про пошкодження, не допомагає відбудові',
+    problem: [
+      'Війна пошкодила або зруйнувала в Україні сотні тисяч будівель і споруд, зокрема близько 14 % житлового фонду. За оцінкою RDNA5 (Світовий банк, Уряд України, Європейська комісія, ООН, лютий 2026), прямі збитки на кінець 2025 року становлять 195,1 млрд доларів США, а потреби на відновлення у 2026–2035 роках – 587,7 млрд. Кожен обʼєкт треба обстежити, оцінити його технічний стан і вирішити, відновлювати його чи демонтувати.',
+      'Ручне обстеження повільне, небезпечне для людей і залежить від досвіду конкретного фахівця. Цифрові моделі будівель, якщо вони є, зазвичай статичні: це «цифрові тіні», які не оновлюються після пошкоджень і не показують, як стан змінюється з часом.',
+    ],
+    shiftTitle: 'Що змінює проєкт',
+    shift: [
+      ['Статична BIM-модель', 'Двійник, що оновлюється з кожним обстеженням'],
+      ['Окремі фото і звіти', 'Пошкодження привʼязані до елементів моделі IFC'],
+      ['Висновок «зі слів» фахівця', 'Кожна зміна має джерело даних і хід міркувань'],
+      ['Автоматика без контролю', 'Критичні зміни підтверджує інженер'],
+    ],
+    loopNo: '02',
+    loopLabel: 'Підхід',
+    loopTitle: 'Агенти, двійник і людина в одному циклі',
+    loopIntro: 'Спеціалізовані AI-агенти діють як бригада обстеження: один збирає і сортує дані, другий шукає пошкодження, третій перевіряє висновки за моделлю і нормами. Результат записується в цифровий двійник, а не в окремий звіт.',
+    loopMore: 'Докладніше про метод',
+    pubNo: '03',
+    pubLabel: 'Результати',
+    pubTitle: 'Останні публікації',
+    pubAll: `Усі публікації (${pubs.length})`,
+    talkNo: '04',
+    talkLabel: 'Доповіді',
+    talkTitle: 'Проєкт на публічних заходах',
+    talkAll: 'Усі доповіді та події',
+    tlNo: '05',
+    tlLabel: 'Хроніка',
+    tlTitle: 'Етапи і події',
+    contactTitle: 'Контакт',
+    contactText: 'Питання про проєкт, співпрацю чи дані:',
+  },
+  en: {
+    eyebrow: 'Verified Twin: an applied research project, 2026–2028',
+    lede: 'The digital twin of a damaged building should match its real condition, not the design or the last inspection. We are developing a system in which AI agents check the model against data from drones, LiDAR and thermal cameras, and an engineer confirms the conclusions.',
+    ctaProject: 'About the project',
+    ctaMethod: 'How it works',
+    facts: [
+      ['State registration', `No. ${reg.number}, ${formatDate(reg.registered, 'en')}`],
+      ['Customer', 'Ministry of Education and Science of Ukraine'],
+      ['Contractor', 'KNUBA, Department of Information Technologies'],
+      ['Period', formatRange(reg.start, reg.end, 'en')],
+    ],
+    problemNo: '01',
+    problemLabel: 'Problem',
+    problemTitle: 'A twin that does not know about the damage does not help recovery',
+    problem: [
+      'The war has damaged or destroyed hundreds of thousands of buildings and structures in Ukraine, including about 14 % of the housing stock. The RDNA5 assessment (World Bank, Government of Ukraine, European Commission, UN, February 2026) puts direct damage at the end of 2025 at USD 195.1 billion and recovery needs for 2026–2035 at USD 587.7 billion. Every object has to be inspected, its technical condition assessed, and a decision made to restore or to demolish it.',
+      'Manual inspection is slow, dangerous for people and depends on the experience of an individual specialist. Digital building models, where they exist, are usually static: “digital shadows” that are not updated after damage and do not show how the condition changes over time.',
+    ],
+    shiftTitle: 'What the project changes',
+    shift: [
+      ['A static BIM model', 'A twin updated with every survey'],
+      ['Separate photos and reports', 'Damage bound to elements of the IFC model'],
+      ['A conclusion based on one specialist', 'Every change has a data source and a reasoning trace'],
+      ['Automation without oversight', 'An engineer confirms critical changes'],
+    ],
+    loopNo: '02',
+    loopLabel: 'Approach',
+    loopTitle: 'Agents, twin and human in one loop',
+    loopIntro: 'Specialised AI agents work like an inspection crew: one collects and sorts the data, another looks for damage, a third checks the conclusions against the model and the codes. The result is written into the digital twin, not into a separate report.',
+    loopMore: 'More about the method',
+    pubNo: '03',
+    pubLabel: 'Results',
+    pubTitle: 'Latest publications',
+    pubAll: `All publications (${pubs.length})`,
+    talkNo: '04',
+    talkLabel: 'Talks',
+    talkTitle: 'The project at public events',
+    talkAll: 'All talks and events',
+    tlNo: '05',
+    tlLabel: 'Timeline',
+    tlTitle: 'Stages and events',
+    contactTitle: 'Contact',
+    contactText: 'Questions about the project, collaboration or data:',
+  },
+}[lang];
+
+const talkImages = talk?.data.images ?? [];
+const talkImage = talkImages.find((i) => i.teaser) ?? talkImages.find((i) => i.kind === 'photo') ?? talkImages[0];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ResearchProject',
+  name: lang === 'uk' ? title.uk : title.en,
+  alternateName: [lang === 'uk' ? title.uk_short : title.en_short, lang === 'uk' ? title.en : title.uk],
+  identifier: reg.number,
+  description: c.lede,
+  url: new URL(pagePath('home', lang), Astro.site).href,
+  startDate: reg.start,
+  endDate: reg.end,
+  funder: { '@type': 'GovernmentOrganization', name: t(reg.customer, lang) },
+  parentOrganization: {
+    '@type': 'CollegeOrUniversity',
+    name: t(contact.institution, lang),
+    url: contact.website,
+  },
+  email: contact.email,
+  member: team.map((m) => ({
+    '@type': 'Person',
+    name: t(m.data.name, lang),
+    ...(m.data.orcid ? { sameAs: `https://orcid.org/${m.data.orcid}` } : {}),
+  })),
+};
+---
+
+<Base lang={lang} page="home" title={s.siteName} description={c.lede} jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="label">{c.eyebrow}</p>
+        <h1 id="hero-title">{lang === 'uk' ? title.uk : title.en}</h1>
+        <p class="lede">{c.lede}</p>
+        <p class="hero__cta">
+          <a class="btn btn--primary" href={pagePath('project', lang)}>{c.ctaProject}</a>
+          <a class="btn" href={pagePath('method', lang)}>{c.ctaMethod}</a>
+        </p>
+        <dl class="facts">
+          {
+            c.facts.map(([k, v]) => (
+              <div>
+                <dt class="label">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="hero__figure">
+        <FacadeTwin lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="problem">
+    <div class="wrap split">
+      <div>
+        <SectionHead no={c.problemNo} label={c.problemLabel} title={c.problemTitle} id="problem" />
+        <div class="prose">
+          {c.problem.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <div class="shift">
+        <h3 class="shift__title">{c.shiftTitle}</h3>
+        <ol class="shift__list">
+          {
+            c.shift.map(([from, to]) => (
+              <li>
+                <span class="shift__from">{from}</span>
+                <span class="shift__arrow" aria-hidden="true">
+                  →
+                </span>
+                <span class="shift__to">{to}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sunk" aria-labelledby="loop">
+    <div class="wrap">
+      <SectionHead no={c.loopNo} label={c.loopLabel} title={c.loopTitle} id="loop">
+        <p>{c.loopIntro}</p>
+      </SectionHead>
+      <VerificationLoop lang={lang} />
+      <p class="more"><a href={pagePath('method', lang)}>{c.loopMore}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pubs">
+    <div class="wrap">
+      <SectionHead no={c.pubNo} label={c.pubLabel} title={c.pubTitle} id="pubs" />
+      <div class="pub-list">
+        {projectPubs.slice(0, 3).map((p) => <PubEntry pub={p} lang={lang} team={surnames} compact />)}
+      </div>
+      <p class="more"><a href={pagePath('publications', lang)}>{c.pubAll}</a></p>
+    </div>
+  </section>
+
+  {
+    talk && (
+      <section class="section" aria-labelledby="talk">
+        <div class="wrap">
+          <SectionHead no={c.talkNo} label={c.talkLabel} title={c.talkTitle} id="talk" />
+          <div class="talk-teaser">
+            {talkImage && (
+              <a class="talk-teaser__img" href={`${pagePath('talks', lang)}#${talk.id}`} tabindex="-1" aria-hidden="true">
+                <Picture
+                  src={talkImage.src}
+                  alt=""
+                  formats={[...PICTURE_FORMATS]}
+                  fallbackFormat={FALLBACK_FORMAT}
+                  widths={widthsFor(talkImage.src.width, [480, 800, 1100])}
+                  sizes="(min-width: 56rem) 34rem, 92vw"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            )}
+            <div class="talk-teaser__text">
+              <p class="data">{formatDate(talk.data.date, lang)}</p>
+              <h3>
+                <a href={`${pagePath('talks', lang)}#${talk.id}`}>{t(talk.data.event, lang)}</a>
+              </h3>
+              {talk.data.title && <p class="talk-teaser__title">«{t(talk.data.title, lang)}»</p>}
+              <p>{t(talk.data.summary, lang)}</p>
+              <p class="more">
+                <a href={pagePath('talks', lang)}>{c.talkAll}</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="tl">
+    <div class="wrap tl-split">
+      <div>
+        <SectionHead no={c.tlNo} label={c.tlLabel} title={c.tlTitle} id="tl" />
+        <StageBar lang={lang} />
+      </div>
+      <div>
+        <TimelineList lang={lang} items={timeline} showToday={false} />
+        <p class="more"><a href={pagePath('timeline', lang)}>{s.more}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" aria-labelledby="contact">
+    <div class="wrap contact__inner">
+      <h2 id="contact">{c.contactTitle}</h2>
+      <p>
+        {c.contactText}
+        <a href={`mailto:${contact.email}`} class="contact__mail">{contact.email}</a>
+      </p>
+      <p class="contact__who">{t(contact.person, lang)}, {t(contact.institution, lang)}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    border-bottom: 1px solid var(--rule);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-position: -1px -1px;
+    padding-block: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+  .hero__grid {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .hero__text {
+    display: grid;
+    gap: var(--space-lg);
+    align-content: start;
+    background: color-mix(in oklch, var(--paper) 82%, transparent);
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+    line-height: 1.12;
+    max-width: 26ch;
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .facts {
+    margin: var(--space-xs) 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    border-top: 1px solid var(--rule-strong);
+  }
+  .facts div {
+    padding: 0.7rem 1rem 0.75rem 0;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    gap: 0.15rem;
+  }
+  .facts dt {
+    font-size: 0.68rem;
+  }
+  .facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .section--sunk {
+    background: var(--paper-sunk);
+  }
+  .split {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .shift {
+    align-self: start;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-raised);
+    padding: var(--space-lg);
+    display: grid;
+    gap: var(--space-md);
+  }
+  .shift__title {
+    font-size: 1.05rem;
+  }
+  .shift__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .shift__list li {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  .shift__from {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in oklch, var(--ink-3) 60%, transparent);
+  }
+  .shift__arrow {
+    color: var(--ink-3);
+  }
+  .shift__to {
+    font-weight: 560;
+  }
+  .more {
+    margin-top: var(--space-xl);
+    font-family: var(--font-display);
+    font-weight: 520;
+  }
+  .pub-list {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .talk-teaser {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .talk-teaser__img {
+    display: block;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-sunk);
+  }
+  .talk-teaser__img :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .talk-teaser__text {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 38rem;
+  }
+  .talk-teaser__text h3 a {
+    color: var(--ink);
+  }
+  .talk-teaser__title {
+    font-family: var(--font-display);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .talk-teaser__text .more {
+    margin-top: var(--space-sm);
+  }
+
+  .tl-split {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+
+  .contact {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .contact__inner {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .contact h2 {
+    color: var(--paper);
+  }
+  .contact p {
+    color: color-mix(in oklch, var(--paper) 86%, var(--ink));
+    font-size: 1.05rem;
+  }
+  .contact__mail {
+    color: var(--paper);
+    font-family: var(--font-data);
+    font-stretch: 87.5%;
+    font-size: 0.95em;
+    margin-left: 0.3em;
+    text-decoration-color: color-mix(in oklch, var(--paper) 50%, transparent);
+    overflow-wrap: anywhere;
+  }
+  .contact__mail:hover {
+    color: var(--paper);
+    text-decoration-color: var(--paper);
+  }
+  .contact :global(:focus-visible) {
+    outline-color: var(--paper);
+  }
+  .contact__who {
+    font-size: 0.92rem !important;
+  }
+
+  @media (min-width: 64rem) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+    .split {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-3xl);
+      align-items: end;
+    }
+    .talk-teaser {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .tl-split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: var(--space-3xl);
+    }
+  }
+</style>

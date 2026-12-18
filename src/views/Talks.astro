@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TalkEntry from '../components/TalkEntry.astro';
+import { type Lang } from '../lib/i18n';
+import { getPublications, getTeam } from '../lib/publications';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const team = await getTeam();
+const pubs = await getPublications();
+const all = (await getCollection('talks')).sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+const talks = all.filter((x) => x.data.kind !== 'conference');
+const conferences = all.filter((x) => x.data.kind === 'conference');
+
+const c = {
+  uk: {
+    title: 'Доповіді та події',
+    lede: 'Виступи команди з результатами проєкту, а також конференції, у працях яких опубліковано наші статті.',
+    talks: 'Доповіді',
+    conferences: 'Конференції',
+    confNote: 'Участь підтверджено публікацією в працях конференції.',
+  },
+  en: {
+    title: 'Talks and events',
+    lede: 'Talks by the team on the project’s results, and conferences whose proceedings include our papers.',
+    talks: 'Talks',
+    conferences: 'Conferences',
+    confNote: 'Participation is evidenced by a paper in the conference proceedings.',
+  },
+}[lang];
+---
+
+<Base lang={lang} page="talks" title={c.title} description={c.lede}>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">{lang === 'uk' ? 'Аркуш 05' : 'Sheet 05'}</p>
+      <h1>{c.title}</h1>
+      <p class="lede">{c.lede}</p>
+    </div>
+  </header>
+
+  {
+    talks.length > 0 && (
+      <section class="section" aria-labelledby="talks">
+        <div class="wrap">
+          <h2 id="talks" class="list-title">{c.talks}</h2>
+          <div class="talk-list">
+            {talks.map((tk) => (
+              <TalkEntry talk={tk} lang={lang} team={team} pubs={pubs} headingLevel="h3" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    conferences.length > 0 && (
+      <section class="section" aria-labelledby="conferences">
+        <div class="wrap">
+          <h2 id="conferences" class="list-title">{c.conferences}</h2>
+          <p class="note">{c.confNote}</p>
+          <div class="talk-list">
+            {conferences.map((tk) => (
+              <TalkEntry talk={tk} lang={lang} team={team} pubs={pubs} headingLevel="h3" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .list-title {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-md);
+  }
+  .note {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+    margin-bottom: var(--space-md);
+  }
+  .talk-list {
+    border-bottom: 1px solid var(--rule);
+  }
+</style>

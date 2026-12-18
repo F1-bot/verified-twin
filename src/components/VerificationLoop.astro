@@ -1,0 +1,195 @@
+---
+/** The verification loop: survey -> agents -> digital twin -> engineer -> next survey. */
+import { type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  headingLevel?: 'h3' | 'h4';
+}
+const { lang, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+
+const steps = {
+  uk: [
+    { kind: 'Дані', name: 'Обстеження', text: 'БПЛА, LiDAR, тепловізор і наземний робот збирають фото та хмари точок.' },
+    { kind: 'Агент', name: 'Спостерігач', text: 'Фільтрує потік даних і визначає, які елементи перевірити першими.' },
+    { kind: 'Агент', name: 'Аналітик', text: 'Виявляє і вимірює пошкодження, формулює гіпотезу з оцінкою впевненості.' },
+    { kind: 'Агент', name: 'Верифікатор', text: 'Звіряє гіпотезу з BIM-моделлю та нормами, за потреби просить додатковий вимір.' },
+    { kind: 'Двійник', name: 'Модель IFC', text: 'Перевірений стан записується в атрибути елемента разом з історією змін.' },
+    { kind: 'Людина', name: 'Інженер', text: 'Переглядає хід міркувань агентів і підтверджує критичні зміни.' },
+  ],
+  en: [
+    { kind: 'Data', name: 'Survey', text: 'UAVs, LiDAR, a thermal camera and a ground robot collect photos and point clouds.' },
+    { kind: 'Agent', name: 'Observer', text: 'Filters the data stream and decides which elements to check first.' },
+    { kind: 'Agent', name: 'Analyst', text: 'Detects and measures damage and states a hypothesis with a confidence score.' },
+    { kind: 'Agent', name: 'Verifier', text: 'Checks the hypothesis against the BIM model and building codes, asks for an extra measurement if needed.' },
+    { kind: 'Twin', name: 'IFC model', text: 'The verified state is written to the element attributes, together with the history of changes.' },
+    { kind: 'Human', name: 'Engineer', text: 'Reviews the agents’ reasoning and confirms critical changes.' },
+  ],
+}[lang];
+const returnText = lang === 'uk' ? 'Новий цикл: двійник показує, що й коли обстежити знову' : 'Next cycle: the twin shows what to survey again, and when';
+const label = lang === 'uk' ? 'Цикл динамічної верифікації' : 'Dynamic verification loop';
+---
+
+<div class="loop-wrap">
+  <ol class="loop" aria-label={label}>
+    {
+      steps.map((st, i) => (
+        <li class="loop__step" data-step={i + 1} data-kind={st.kind}>
+          <p class="loop__kind">
+            <span class="data">{String(i + 1).padStart(2, '0')}</span> {st.kind}
+          </p>
+          <H class="loop__name">{st.name}</H>
+          <p class="loop__text">{st.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="loop__return">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+    {returnText}
+  </p>
+</div>
+
+<style>
+  .loop-wrap {
+    display: grid;
+    gap: var(--space-md);
+  }
+  .loop {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.25rem;
+    counter-reset: none;
+  }
+  .loop__step {
+    position: relative;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-raised);
+    padding: 0.85rem 1rem 1rem;
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+  }
+  .loop__step[data-step='5'] {
+    border: 1.5px solid var(--blue);
+    background: var(--blue-wash);
+  }
+  .loop__step[data-step='6'] {
+    border-style: dashed;
+  }
+  .loop__kind {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .loop__kind .data {
+    color: var(--ink-2);
+    margin-right: 0.2em;
+  }
+  .loop__name {
+    font-size: 1.12rem;
+  }
+  .loop__text {
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* arrows: drawn with a mask so they take the text colour */
+  .loop__step::after {
+    content: '';
+    position: absolute;
+    background: var(--ink-2);
+    -webkit-mask: var(--arrow) center / contain no-repeat;
+    mask: var(--arrow) center / contain no-repeat;
+  }
+  .loop__step {
+    --arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 36'%3E%3Cpath d='M6 0v33M1 27l5 7 5-7' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+    --arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 12'%3E%3Cpath d='M0 6h33M27 1l7 5-7 5' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+    --arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 12'%3E%3Cpath d='M36 6H3M9 1 2 6l7 5' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+    --arrow-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 36'%3E%3Cpath d='M6 36V3M1 9l5-7 5 7' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+    --arrow: var(--arrow-down);
+  }
+  .loop__step::after {
+    left: calc(50% - 6px);
+    bottom: -2.15rem;
+    width: 12px;
+    height: 2rem;
+  }
+  .loop__step[data-step='6']::after {
+    display: none;
+  }
+
+  .loop__return {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+  .loop__return svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    flex: none;
+  }
+
+  @media (min-width: 56rem) {
+    .loop {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas:
+        's1 s2 s3'
+        's6 s5 s4';
+      column-gap: 3rem;
+      row-gap: 3rem;
+    }
+    .loop__step[data-step='1'] { grid-area: s1; }
+    .loop__step[data-step='2'] { grid-area: s2; }
+    .loop__step[data-step='3'] { grid-area: s3; }
+    .loop__step[data-step='4'] { grid-area: s4; }
+    .loop__step[data-step='5'] { grid-area: s5; }
+    .loop__step[data-step='6'] { grid-area: s6; }
+
+    .loop__step[data-step='1']::after,
+    .loop__step[data-step='2']::after {
+      --arrow: var(--arrow-right);
+      left: auto;
+      right: -2.85rem;
+      bottom: auto;
+      top: calc(50% - 6px);
+      width: 2.7rem;
+      height: 12px;
+    }
+    .loop__step[data-step='3']::after {
+      --arrow: var(--arrow-down);
+      bottom: -2.9rem;
+      height: 2.8rem;
+    }
+    .loop__step[data-step='4']::after,
+    .loop__step[data-step='5']::after {
+      --arrow: var(--arrow-left);
+      right: auto;
+      left: -2.85rem;
+      bottom: auto;
+      top: calc(50% - 6px);
+      width: 2.7rem;
+      height: 12px;
+    }
+    .loop__step[data-step='6']::after {
+      display: block;
+      --arrow: var(--arrow-up);
+      bottom: auto;
+      top: -2.9rem;
+      height: 2.8rem;
+    }
+    .loop__return {
+      justify-content: flex-start;
+    }
+  }
+</style>

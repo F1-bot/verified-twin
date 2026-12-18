@@ -1,0 +1,290 @@
+---
+import { type Lang, strings, t, has, u } from '../lib/i18n';
+import { type Pub, bibtex, displayAuthors, doiUrl, isTeam } from '../lib/publications';
+
+interface Props {
+  pub: Pub;
+  lang: Lang;
+  team: Set<string>;
+  headingLevel?: 'h2' | 'h3';
+  compact?: boolean;
+}
+const { pub, lang, team, headingLevel = 'h3', compact = false } = Astro.props;
+const H = headingLevel;
+const s = strings(lang);
+const d = pub.data;
+
+const title = t(d.title, lang);
+const titleLang = has(d.title, lang) ? lang : d.language;
+const authors = displayAuthors(pub, lang);
+const href = d.doi ? doiUrl(d.doi) : d.url;
+
+const venueParts: string[] = [t(d.venue, lang)];
+if (d.volume) venueParts.push(`${s.vol} ${d.volume}`);
+if (d.issue) venueParts.push(`${s.issueNo} ${d.issue}`);
+if (d.pages) venueParts.push(`${s.pages} ${d.pages}`);
+const eventParts = [t(d.event_place, lang), t(d.event_date, lang)].filter(Boolean);
+const bib = bibtex(pub);
+const bibId = `bib-${pub.id}`;
+---
+
+<article class:list={['pub', { 'pub--compact': compact }]} id={pub.id} data-type={d.type} data-year={d.year}>
+  <div class="pub__meta">
+    <span class="pub__year data">{d.year}</span>
+    <span class="pub__type">{s.pubTypes[d.type]}</span>
+    <span class="tag" title={s.langNames[d.language]}>
+      <span class="visually-hidden">{lang === 'uk' ? 'Мова:' : 'Language:'}</span>
+      {s.langBadge[d.language]}
+    </span>
+  </div>
+
+  <div class="pub__body">
+    <H class="pub__title" lang={titleLang}>
+      {href ? <a href={href}>{title}</a> : title}
+    </H>
+    <p class="pub__authors">
+      <span class="visually-hidden">{s.authors}: </span>
+      {authors.map((a, i) => <>{isTeam(a, team) ? <span class="pub__team" title={s.teamMember}>{a}</span> : <span>{a}</span>}{i < authors.length - 1 ? ', ' : ''}</>)}
+    </p>
+    <p class="pub__venue">
+      <span class="pub__venue-name">{venueParts[0]}</span>{venueParts.length > 1 ? `, ${venueParts.slice(1).join(', ')}` : ''}{eventParts.length > 0 ? `. ${eventParts.join(', ')}` : ''}
+    </p>
+
+    {!compact && <p class="pub__summary">{t(d.summary, lang)}</p>}
+
+    {
+      (d.relation === 'related' || d.project_ack || d.pdf) && (
+        <ul class="pub__flags">
+          {d.project_ack && <li class="tag tag--blue">{s.ack}</li>}
+          {d.relation === 'related' && <li class="tag">{s.related}</li>}
+          {d.pdf && <li class="tag">{s.openAccess}{d.license ? `, ${d.license}` : ''}</li>}
+        </ul>
+      )
+    }
+
+    <div class="pub__actions">
+      {
+        d.doi && (
+          <a class="pub__doi" href={doiUrl(d.doi)}>
+            <span class="label">DOI</span> <span class="data">{d.doi}</span>
+          </a>
+        )
+      }
+      {
+        !compact && (
+          <span class="pub__buttons">
+            {d.pdf && (
+              <a class="btn" href={u(d.pdf)} type="application/pdf">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.2" />
+                </svg>
+                {s.openPdf}
+                {d.license_url && <span class="visually-hidden">({d.license})</span>}
+              </a>
+            )}
+            {d.url && d.url !== href && (
+              <a class="btn" href={d.url}>
+                {s.official}
+              </a>
+            )}
+            <button type="button" class="btn copy-btn" data-copy={bibId} data-ok={s.copied} data-fail={s.copyFailed} hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M5.5 5.5h8v8h-8zM2.5 10.5v-8h8" fill="none" stroke="currentColor" stroke-width="1.2" />
+              </svg>
+              <span class="copy-btn__text">{s.copyBibtex}</span>
+            </button>
+          </span>
+        )
+      }
+    </div>
+
+    {
+      !compact && (
+        <details class="pub__bib">
+          <summary>{s.showBibtex}</summary>
+          <pre id={bibId} lang="en"><code>{bib}</code></pre>
+        </details>
+      )
+    }
+  </div>
+</article>
+
+<script>
+  let live = document.getElementById('copy-status');
+  if (!live) {
+    live = document.createElement('div');
+    live.id = 'copy-status';
+    live.className = 'visually-hidden';
+    live.setAttribute('role', 'status');
+    document.body.append(live);
+  }
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    btn.hidden = false;
+    const label = btn.querySelector<HTMLElement>('.copy-btn__text');
+    const original = label?.textContent ?? '';
+    btn.addEventListener('click', async () => {
+      const text = document.getElementById(btn.dataset.copy!)?.textContent ?? '';
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        ok = false;
+        const details = document.getElementById(btn.dataset.copy!)?.closest('details');
+        if (details) details.open = true;
+      }
+      const msg = (ok ? btn.dataset.ok : btn.dataset.fail) ?? '';
+      live!.textContent = msg;
+      if (label) {
+        label.textContent = msg;
+        window.setTimeout(() => (label.textContent = original), 2200);
+      }
+    });
+  }
+</script>
+
+<style>
+  .pub {
+    display: grid;
+    gap: var(--space-sm) var(--space-xl);
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--rule);
+  }
+  .pub--compact {
+    padding-block: var(--space-lg);
+  }
+  .pub__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    align-content: start;
+  }
+  .pub__year {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .pub__type {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--ink-2);
+  }
+  .pub__body {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 50rem;
+    min-width: 0;
+  }
+  .pub__title {
+    font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+    font-weight: 560;
+    line-height: 1.3;
+  }
+  .pub__title a {
+    color: var(--ink);
+    text-decoration-color: color-mix(in oklch, var(--ink) 25%, transparent);
+  }
+  .pub__title a:hover {
+    color: var(--blue-deep);
+    text-decoration-color: currentColor;
+  }
+  .pub__authors {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .pub__team {
+    color: var(--ink);
+    font-weight: 620;
+  }
+  .pub__venue {
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  .pub__venue-name {
+    font-style: italic;
+  }
+  .pub__summary {
+    font-size: 0.98rem;
+    max-width: var(--measure);
+  }
+  .pub__flags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .pub__flags .tag {
+    white-space: normal;
+  }
+  .pub__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm) var(--space-lg);
+    margin-top: var(--space-2xs);
+  }
+  .pub__doi {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    align-items: center;
+    color: var(--blue);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .pub__doi .label {
+    color: var(--ink-3);
+    font-size: 0.7rem;
+  }
+  .pub__doi .data {
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklch, var(--blue) 45%, transparent);
+    text-underline-offset: 0.2em;
+  }
+  .pub__buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .pub__bib summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--ink-3);
+    width: fit-content;
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+  }
+  .pub__bib summary:hover {
+    color: var(--blue-deep);
+  }
+  .pub__bib pre {
+    margin: var(--space-xs) 0 0;
+    padding: var(--space-md);
+    background: var(--paper-sunk);
+    border: 1px solid var(--rule);
+    overflow-x: auto;
+    font-family: var(--font-data);
+    font-stretch: 87.5%;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+    white-space: pre;
+  }
+
+  @media (min-width: 48rem) {
+    .pub {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+    .pub__meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

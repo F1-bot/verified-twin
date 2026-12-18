@@ -1,0 +1,176 @@
+# ДОПОВІДІ ТА ПОДІЇ
+# =================
+# Кожен запис починається з рядка «- id: …». Сайт сортує записи за датою (новіші вгорі).
+# Як додати доповідь – див. README.md, розділ «Як додати доповідь або подію».
+#
+# Поля:
+#   id           – коротке латинське імʼя без пробілів (наприклад, ibc-2026)
+#   kind         – talk (доповідь) | conference (участь у конференції, публікація в працях) | seminar | other
+#   date         – дата (РРРР-ММ-ДД); date_end – дата завершення, якщо подія триває кілька днів
+#   event        – назва події; panel – секція або панель (необовʼязково)
+#   place        – місто, місце проведення
+#   title        – назва доповіді (необовʼязково)
+#   speakers     – доповідачі: id з team.yaml (dolhopolov, bosenko …) або імʼя текстом
+#   summary      – 2–4 речення про подію
+#   news_url     – посилання на новину (наприклад, на сайті КНУБА); news_source – підпис до посилання
+#   publications – id публікацій з publications.yaml, повʼязаних із подією
+#   images       – фото або слайди: файл кладемо в src/assets/talks/<id>/, тут вказуємо шлях від цієї папки
+#                  src: ../assets/talks/<id>/<файл>   alt: опис для незрячих   caption: підпис   credit: автор фото
+#                  kind: photo (фото, типово) | slide (слайд); teaser: true – фото для анонсу на головній сторінці
+
+- id: ibc-2026
+  kind: talk
+  date: "2026-03-26"
+  event:
+    uk: "Інвестиційно-будівельний конгрес IBC 2026"
+    en: "Investment Building Congress IBC 2026"
+  panel:
+    uk: "Панельна дискусія «VIRA: Голос молоді й досвід лідерів – діалог, що формує майбутнє»"
+    en: "Panel discussion «VIRA: the voice of youth and the experience of leaders – a dialogue that shapes the future»"
+  place:
+    uk: "Київ, КВЦ «Парковий»"
+    en: "Kyiv, Parkovyi Congress and Exhibition Centre"
+  title:
+    uk: "Інтелектуальна система на основі AI-агентів для моніторингу та верифікації цифрових двійників пошкоджених обʼєктів інфраструктури у задачах будівельно-технічної експертизи"
+    en: "An AI-agent-based intelligent system for monitoring and verifying digital twins of damaged infrastructure objects in construction and technical expertise"
+  speakers: [dolhopolov, bosenko]
+  summary:
+    uk: "Студенти та молоді науковці КНУБА представили на конгресі проєкти для відбудови. Доповідь про систему оцінювання пошкоджень: дані з дронів, тепловізорів і LiDAR формують цифровий двійник будівлі, а AI-агенти виявляють пошкодження, оцінюють їхню тяжкість і готують інженерний висновок відповідно до норм. Такий підхід дає змогу обстежувати багато обʼєктів паралельно і не відправляти фахівців у небезпечні зони."
+    en: "Students and young researchers of KNUBA presented projects for reconstruction at the congress. The talk introduced the damage assessment system: data from drones, thermal cameras and LiDAR build a digital twin of the building, and AI agents detect damage, rate its severity and draft an engineering conclusion in line with building codes. The approach allows many objects to be assessed in parallel and keeps specialists out of dangerous areas."
+  news_url: "https://www.knuba.edu.ua/news/vidnovlennya-poshkodzhenyh-konstrukczij-shi-obstezhennya-budivel-ta-revitalizacziya-pamyatky-arhitektury"
+  news_source:
+    uk: "КНУБА, 27 березня 2026"
+    en: "the KNUBA website, 27 March 2026 (in Ukrainian)"
+  images:
+    - src: ../assets/talks/ibc-2026/photo-hall.jpg
+      alt:
+        uk: "Доповідь у залі конгресу: двоє доповідачів КНУБА стоять обабіч екрана зі слайдом «Від дрона до інженерного висновку», слухачі сидять рядами крісел"
+        en: "The talk in the congress hall: two KNUBA speakers stand on either side of a screen showing the slide 'From drone to engineering conclusion', with the audience seated in rows"
+      caption:
+        uk: "Доповідь на панелі VIRA"
+        en: "The talk at the VIRA panel"
+      credit:
+        uk: "Фото: КНУБА"
+        en: "Photo: KNUBA"
+    - src: ../assets/talks/ibc-2026/photo-speakers.jpg
+      teaser: true
+      alt:
+        uk: "Двоє доповідачів КНУБА з мікрофонами перед екраном із логотипом Інвестиційно-будівельного конгресу 2026; один із них говорить, жестикулюючи"
+        en: "Two KNUBA speakers with microphones in front of a screen with the Investment Building Congress 2026 logo; one of them is speaking and gesturing"
+      caption:
+        uk: "Доповідачі від КНУБА"
+        en: "The KNUBA speakers"
+      credit:
+        uk: "Фото: КНУБА"
+        en: "Photo: KNUBA"
+    - src: ../assets/talks/ibc-2026/photo-venue.jpg
+      alt:
+        uk: "Вхід до КВЦ «Парковий» під час конгресу: банер IBC 2026 на скляному фасаді, перед ним великі обʼємні літери, повз проходять учасники"
+        en: "Entrance to the Parkovyi centre during the congress: the IBC 2026 banner on the glass façade, large standing letters in front of it and visitors walking past"
+      caption:
+        uk: "КВЦ «Парковий», Київ"
+        en: "Parkovyi centre, Kyiv"
+      credit:
+        uk: "Фото: КНУБА"
+        en: "Photo: KNUBA"
+    - kind: slide
+      src: ../assets/talks/ibc-2026/slide-01.png
+      alt:
+        uk: "Титульний слайд доповіді: назва системи, доповідачі Сергій Долгополов і Ігор Босенко, КНУБА"
+        en: "Title slide: the system's name and the speakers Serhii Dolhopolov and Ihor Bosenko, KNUBA"
+      caption:
+        uk: "Титульний слайд"
+        en: "Title slide"
+      credit:
+        uk: "Слайди доповідачів"
+        en: "Speakers' slides"
+    - kind: slide
+      src: ../assets/talks/ibc-2026/slide-05.png
+      alt:
+        uk: "Слайд «Від дрона до інженерного висновку»: фізичний світ, аналітичне ядро з агентами, динамічний цифровий двійник у форматі IFC і сервісний рівень"
+        en: "Slide 'From drone to engineering conclusion': physical world, analytical core with agents, dynamic digital twin in IFC and the service layer"
+      caption:
+        uk: "Чотири рівні системи"
+        en: "Four levels of the system"
+      credit:
+        uk: "Слайди доповідачів"
+        en: "Speakers' slides"
+    - kind: slide
+      src: ../assets/talks/ibc-2026/slide-06.png
+      alt:
+        uk: "Слайд «Як працюють AI-агенти»: Спостерігач, Аналітик, Верифікатор, протокол обміну гіпотезами між агентами та будова агента"
+        en: "Slide 'How the AI agents work': Observer, Analyst, Verifier, the agent-to-agent reasoning protocol and the anatomy of an agent"
+      caption:
+        uk: "Агенти та протокол їхньої взаємодії"
+        en: "Agents and their reasoning protocol"
+      credit:
+        uk: "Слайди доповідачів"
+        en: "Speakers' slides"
+    - kind: slide
+      src: ../assets/talks/ibc-2026/slide-08.png
+      alt:
+        uk: "Слайд «Від сирих даних до знань»: фото пошкодженої колони, хмара точок, AI-детекція відколу і оголеної арматури, збагачена BIM-модель"
+        en: "Slide 'From raw data to knowledge': photo of a damaged column, point cloud, AI detection of spalling and exposed rebar, enriched BIM model"
+      caption:
+        uk: "Обробка даних: від фото до атрибутів IFC"
+        en: "Data processing: from a photo to IFC attributes"
+      credit:
+        uk: "Слайди доповідачів"
+        en: "Speakers' slides"
+    - kind: slide
+      src: ../assets/talks/ibc-2026/slide-09.png
+      alt:
+        uk: "Слайд «Що бачить інженер»: макет панелі стану з поверхами та елементами, кольоровими за станом, і картка елемента Column_04"
+        en: "Slide 'What the engineer sees': mock-up of a condition dashboard with floors and elements coloured by state and the card of element Column_04"
+      caption:
+        uk: "Макет робочого місця інженера"
+        en: "Mock-up of the engineer's workspace"
+      credit:
+        uk: "Слайди доповідачів"
+        en: "Speakers' slides"
+
+- id: sist-2026
+  kind: conference
+  date: "2026-05-13"
+  date_end: "2026-05-15"
+  event:
+    en: "2026 IEEE 6th International Conference on Smart Information Systems and Technologies (SIST)"
+  place:
+    uk: "Астана, Казахстан"
+    en: "Astana, Kazakhstan"
+  speakers: []
+  summary:
+    uk: "У працях конференції IEEE SIST 2026 вийшли три статті за тематикою проєкту: архітектура AI-агентів для динамічної верифікації цифрових двійників, мультимодальні нейроінтерфейси для верифікації з участю людини та підтримка рішень щодо можливості відновлення пошкоджених обʼєктів."
+    en: "Three papers on the project's topics appeared in the IEEE SIST 2026 proceedings: an agentic AI architecture for the dynamic verification of digital twins, multimodal neural interfaces for human-in-the-loop verification, and decision support for assessing whether damaged objects can be restored."
+  publications: [dolhopolov2026agentic, matsiievskyi2026multimodal, bosenko2026recoverability]
+
+- id: digital-future-2026
+  kind: conference
+  date: "2026-05-28"
+  date_end: "2026-05-30"
+  event:
+    uk: "XI Міжнародна конференція «Управління розвитком технологій» (Digital Future 2026)"
+    en: "XI International Scientific and Practical Conference «Management of the Development of Technologies» (Digital Future 2026)"
+  place:
+    uk: "Київ, КНУБА, кафедра інформаційних технологій"
+    en: "Kyiv, KNUBA, Department of Information Technologies"
+  speakers: []
+  summary:
+    uk: "У матеріалах конференції опубліковано тези про застосування машинного навчання для оцінювання можливості відновлення пошкоджених будівель і споруд."
+    en: "The conference proceedings include an abstract on using machine learning to assess whether damaged buildings and structures can be restored."
+  publications: [bosenko2026restoration]
+
+- id: cmis-2026
+  kind: conference
+  date: "2026-05-05"
+  event:
+    en: "Ninth International Workshop on Computer Modeling and Intelligent Systems (CMIS-2026)"
+  event_url: "https://ceur-ws.org/Vol-4220/"
+  place:
+    uk: "Запоріжжя, Україна"
+    en: "Zaporizhzhia, Ukraine"
+  speakers: []
+  summary:
+    uk: "У працях воркшопу (CEUR Workshop Proceedings, т. 4220) опубліковано споріднену роботу команди про модульну систему генерування коду MACE."
+    en: "The workshop proceedings (CEUR Workshop Proceedings, vol. 4220) include a related paper by the team on MACE, a modular code-generation engine."
+  publications: [dolhopolov2026mace]

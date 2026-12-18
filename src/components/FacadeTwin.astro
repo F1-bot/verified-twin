@@ -1,0 +1,541 @@
+---
+/**
+ * Illustrative facade of a four-storey frame: the digital twin's model (blue lines)
+ * and the condition of each element after two surveys (condition colours 1–4).
+ * Not real data: it explains how the twin keeps the state of elements over time.
+ */
+import { type Lang, strings } from '../lib/i18n';
+import ConditionLegend from './ConditionLegend.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+
+const AX = [60, 165, 270, 375, 480];
+const GROUND = 400;
+const H = 80;
+const levelY = (l: number) => GROUND - H * l;
+
+type El = { id: string; kind: 'c' | 'b'; x: number; y: number; w: number; h: number; st: [number, number] };
+const els: El[] = [];
+
+// states: [survey 1, survey 2]; 0 = not inspected
+const colStates: Record<string, [number, number]> = {
+  'C3.2': [3, 4],
+  'C4.2': [2, 2],
+  'C4.3': [3, 3],
+  'C5.3': [2, 3],
+  'C4.4': [2, 3],
+  'C5.4': [0, 4],
+  'C5.2': [1, 2],
+};
+const beamStates: Record<string, [number, number]> = {
+  'B3.2': [2, 3],
+  'B4.2': [3, 3],
+  'B3.3': [2, 2],
+  'B4.3': [4, 4],
+  'B3.4': [2, 2],
+  'B4.4': [0, 4],
+};
+
+for (let s1 = 1; s1 <= 4; s1++) {
+  for (let a = 0; a < AX.length; a++) {
+    const id = `C${a + 1}.${s1}`;
+    const top = levelY(s1);
+    els.push({
+      id,
+      kind: 'c',
+      x: AX[a] - 6,
+      y: top + 5,
+      w: 12,
+      h: s1 === 1 ? H - 5 : H - 10,
+      st: colStates[id] ?? [1, 1],
+    });
+  }
+}
+for (let l = 1; l <= 4; l++) {
+  for (let b = 0; b < AX.length - 1; b++) {
+    const id = `B${b + 1}.${l}`;
+    els.push({
+      id,
+      kind: 'b',
+      x: AX[b] + 6,
+      y: levelY(l) - 5,
+      w: AX[b + 1] - AX[b] - 12,
+      h: 10,
+      st: beamStates[id] ?? [1, 1],
+    });
+  }
+}
+
+const count = (epoch: 0 | 1) => {
+  const c = [0, 0, 0, 0, 0];
+  for (const e of els) c[e.st[epoch]]++;
+  return c;
+};
+const counts = [count(0), count(1)];
+const total = els.length;
+
+const focus = els.find((e) => e.id === 'C3.2')!;
+const elevations = ['±0.000', '+3.300', '+6.600', '+9.900', '+13.200'];
+
+const copy = {
+  uk: {
+    caption: 'Ілюстративна схема, не реальні дані: модель каркаса (сині лінії) і технічний стан кожного з 36 елементів після двох обстежень.',
+    epochsLabel: 'Стан двійника',
+    epochs: ['Модель IFC', 'Обстеження 1', 'Обстеження 2'],
+    figTitle: 'Фасад каркасної будівлі: модель і стан елементів',
+    readout: [
+      {
+        head: 'C3.2, колона, вісь 3, поверх 2',
+        lines: ['Проєктний стан елемента в моделі IFC.', 'Обстежень ще не було.'],
+      },
+      {
+        head: 'C3.2, колона, вісь 3, поверх 2',
+        lines: ['Аналітик: тріщина 0,6 мм, відкол захисного шару (фото БПЛА, впевненість 0,92).', 'Верифікатор: елемент несучий, потрібен вимір глибини за LiDAR.'],
+      },
+      {
+        head: 'C3.2, колона, вісь 3, поверх 2',
+        lines: ['LiDAR: зміщення Δ = 12 мм, тріщина 2,1 мм.', 'Категорію 4 записано в модель IFC; зміну підтвердив інженер.'],
+      },
+    ],
+    counts: 'Елементів за категоріями',
+    notInspected: 'не обстежено',
+  },
+  en: {
+    caption: 'Illustrative diagram, not real data: the frame model (blue lines) and the technical condition of each of its 36 elements after two surveys.',
+    epochsLabel: 'State of the twin',
+    epochs: ['IFC model', 'Survey 1', 'Survey 2'],
+    figTitle: 'Facade of a frame building: model and condition of elements',
+    readout: [
+      {
+        head: 'C3.2, column, axis 3, storey 2',
+        lines: ['Design state of the element in the IFC model.', 'No surveys yet.'],
+      },
+      {
+        head: 'C3.2, column, axis 3, storey 2',
+        lines: ['Analyst: 0.6 mm crack, spalled cover (UAV photo, confidence 0.92).', 'Verifier: load-bearing element, crack depth to be measured with LiDAR.'],
+      },
+      {
+        head: 'C3.2, column, axis 3, storey 2',
+        lines: ['LiDAR: displacement Δ = 12 mm, crack 2.1 mm.', 'Category 4 written to the IFC model; the change was confirmed by an engineer.'],
+      },
+    ],
+    counts: 'Elements by category',
+    notInspected: 'not inspected',
+  },
+}[lang];
+---
+
+<figure class="twin" data-epoch="2" aria-labelledby="twin-cap">
+  <div class="twin__controls" data-twin-controls hidden>
+    <span class="label" id="twin-epochs">{copy.epochsLabel}</span>
+    <div class="twin__epochs" role="group" aria-labelledby="twin-epochs">
+      {
+        copy.epochs.map((name, i) => (
+          <button type="button" class="twin__epoch" data-set-epoch={i} aria-pressed={i === 2 ? 'true' : 'false'}>
+            <span class="data">t{i}</span> {name}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="twin__sheet">
+    <svg class="twin__svg" viewBox="0 0 604 466" role="img" aria-labelledby="twin-title">
+      <title id="twin-title">{copy.figTitle}</title>
+      <defs>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" fill="var(--paper-raised)"></rect>
+          <line x1="0" y1="0" x2="0" y2="5" stroke="var(--ink-3)" stroke-width="1.1"></line>
+        </pattern>
+      </defs>
+
+      <!-- axes -->
+      <g class="twin__axes">
+        {
+          AX.map((x, i) => (
+            <g>
+              <line x1={x} y1="50" x2={x} y2="425" class="twin__axis" />
+              <circle cx={x} cy="34" r="13" class="twin__bubble" />
+              <text x={x} y="39" text-anchor="middle" class="twin__bubble-t">{i + 1}</text>
+            </g>
+          ))
+        }
+      </g>
+
+      <!-- ground -->
+      <line x1="30" y1={GROUND} x2="510" y2={GROUND} class="twin__ground"></line>
+      <path d={`M30 ${GROUND + 1}h480`} class="twin__ground-hatch"></path>
+
+      <!-- elements -->
+      <g class="twin__els">
+        {
+          els.map((e) => (
+            <rect
+              x={e.x}
+              y={e.y}
+              width={e.w}
+              height={e.h}
+              class={`twin__el twin__el--${e.kind}`}
+              data-s1={e.st[0]}
+              data-s2={e.st[1]}
+              data-id={e.id}
+            />
+          ))
+        }
+      </g>
+
+      <!-- survey 2: surveyed outline of C3.2, displaced against the model -->
+      <g class="twin__dev">
+        <rect x={focus.x + 7} y={focus.y + 1} width={focus.w} height={focus.h} class="twin__asis"></rect>
+        <path d={`M${focus.x + 12} ${focus.y + 16}h7M${focus.x + 12} ${focus.y + 11}v10M${focus.x + 19} ${focus.y + 11}v10`} class="twin__dim"></path>
+        <text x={focus.x + 26} y={focus.y + 20} class="twin__note">Δ 12 {lang === 'uk' ? 'мм' : 'mm'}</text>
+      </g>
+      <!-- survey 1 and 2: crack mark on C3.2 -->
+      <path
+        class="twin__crack"
+        d={`M${focus.x + 2} ${focus.y + 18} l5 6 l-4 5 l6 7 l-3 6 l5 8`}
+      ></path>
+
+      <!-- callout -->
+      <g class="twin__callout">
+        <path d={`M${focus.x - 2} ${focus.y + 40} L${focus.x - 52} ${focus.y + 62} h-42`} class="twin__leader"></path>
+        <circle cx={focus.x - 2} cy={focus.y + 40} r="3" class="twin__leader-dot"></circle>
+        <text x={focus.x - 96} y={focus.y + 56} class="twin__id">C3.2</text>
+      </g>
+
+      <!-- elevations -->
+      <g class="twin__elev">
+        {
+          elevations.map((e, i) => (
+            <g>
+              <path d={`M522 ${levelY(i)}l7 -7h-14z`} class="twin__elev-mark" />
+              <text x="534" y={levelY(i) - 2} class="twin__elev-t">{e}</text>
+            </g>
+          ))
+        }
+      </g>
+
+      <!-- overall dimension -->
+      <g class="twin__dims">
+        <line x1={AX[0]} y1="448" x2={AX[4]} y2="448" class="twin__dim"></line>
+        {AX.map((x) => <line x1={x - 5} y1="453" x2={x + 5} y2="443" class="twin__tick" />)}
+        {
+          AX.slice(0, 4).map((x, i) => (
+            <text x={(x + AX[i + 1]) / 2} y="441" text-anchor="middle" class="twin__dim-t">6000</text>
+          ))
+        }
+      </g>
+
+      <!-- survey sweep (decorative motion on change of epoch) -->
+      <line x1="30" y1="0" x2="510" y2="0" class="twin__scan" aria-hidden="true"></line>
+    </svg>
+  </div>
+
+  <div class="twin__readout" aria-live="polite">
+    {
+      copy.readout.map((r, i) => (
+        <div class="twin__record" data-epoch-panel={i} hidden={i !== 2}>
+          <p class="twin__record-head data">{r.head}</p>
+          {r.lines.map((line) => <p>{line}</p>)}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="twin__counts">
+    <span class="label">{copy.counts}</span>
+    {
+      [0, 1].map((ep) => (
+        <ul class="twin__count-list" data-count-panel={ep + 1} hidden={ep !== 1}>
+          {[1, 2, 3, 4, 0].map((c) => (
+            <li>
+              <span class="swatch" data-c={c}>{c === 0 ? '' : c}</span>
+              <span class="data">{counts[ep][c]}</span>
+              {c === 0 && <span class="twin__ni">{copy.notInspected}</span>}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+    <p class="twin__count-model data" data-count-panel="0" hidden>
+      {total} {lang === 'uk' ? 'елементів у моделі' : 'elements in the model'}
+    </p>
+  </div>
+
+  <figcaption id="twin-cap">{copy.caption}</figcaption>
+  <ConditionLegend lang={lang} compact />
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.twin')) {
+    const controls = fig.querySelector<HTMLElement>('[data-twin-controls]');
+    if (!controls) continue;
+    controls.hidden = false;
+    const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-set-epoch]')];
+    const set = (epoch: string) => {
+      fig.dataset.epoch = epoch;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.setEpoch === epoch));
+      for (const p of fig.querySelectorAll<HTMLElement>('[data-epoch-panel]'))
+        p.hidden = p.dataset.epochPanel !== epoch;
+      for (const p of fig.querySelectorAll<HTMLElement>('[data-count-panel]'))
+        p.hidden = p.dataset.countPanel !== epoch;
+      fig.classList.remove('is-scanning');
+      void fig.offsetWidth;
+      fig.classList.add('is-scanning');
+    };
+    for (const b of buttons) b.addEventListener('click', () => set(b.dataset.setEpoch!));
+  }
+</script>
+
+<style>
+  .twin {
+    margin: 0;
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .twin__controls {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .twin__epochs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .twin__epoch {
+    appearance: none;
+    border: 0;
+    border-left: 1px solid var(--rule-strong);
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 520;
+    padding: 0.55rem 0.4rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+  .twin__epoch:first-child {
+    border-left: 0;
+  }
+  .twin__epoch .data {
+    color: var(--ink-3);
+    margin-right: 0.15em;
+  }
+  .twin__epoch:hover {
+    background: var(--blue-wash);
+    color: var(--blue-deep);
+  }
+  .twin__epoch[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper-raised);
+  }
+  .twin__epoch[aria-pressed='true'] .data {
+    color: color-mix(in oklch, var(--paper) 70%, var(--ink));
+  }
+  .twin__epoch:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .twin__sheet {
+    border: 1px solid var(--rule-strong);
+    background-color: var(--paper-raised);
+    background-image:
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: hidden;
+  }
+  .twin__svg {
+    width: 100%;
+    height: auto;
+    font-family: var(--font-data);
+  }
+
+  .twin__axis {
+    stroke: color-mix(in oklch, var(--blue) 45%, transparent);
+    stroke-width: 0.8;
+    stroke-dasharray: 14 4 2 4;
+  }
+  .twin__bubble {
+    fill: var(--paper-raised);
+    stroke: var(--blue);
+    stroke-width: 1.2;
+  }
+  .twin__bubble-t {
+    fill: var(--blue-deep);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .twin__ground {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+  .twin__ground-hatch {
+    stroke: var(--ink-3);
+    stroke-width: 6;
+    stroke-dasharray: 1 5;
+    transform: translateY(4px);
+  }
+
+  .twin__el {
+    stroke: var(--ink);
+    stroke-width: 1.1;
+    fill: var(--c1);
+    transition: fill 420ms var(--ease-out), stroke 420ms var(--ease-out);
+  }
+  .twin[data-epoch='0'] .twin__el {
+    fill: var(--paper-raised);
+    stroke: var(--blue);
+    stroke-width: 1.4;
+  }
+  .twin[data-epoch='1'] .twin__el[data-s1='0'],
+  .twin[data-epoch='2'] .twin__el[data-s2='0'] { fill: url(#hatch); }
+  .twin[data-epoch='1'] .twin__el[data-s1='1'],
+  .twin[data-epoch='2'] .twin__el[data-s2='1'] { fill: var(--c1); }
+  .twin[data-epoch='1'] .twin__el[data-s1='2'],
+  .twin[data-epoch='2'] .twin__el[data-s2='2'] { fill: var(--c2); }
+  .twin[data-epoch='1'] .twin__el[data-s1='3'],
+  .twin[data-epoch='2'] .twin__el[data-s2='3'] { fill: var(--c3); }
+  .twin[data-epoch='1'] .twin__el[data-s1='4'],
+  .twin[data-epoch='2'] .twin__el[data-s2='4'] { fill: var(--c4); }
+
+  .twin__asis {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.3;
+    stroke-dasharray: 4 3;
+  }
+  .twin__dev,
+  .twin__crack {
+    transition: opacity 300ms var(--ease-out);
+  }
+  .twin[data-epoch='0'] .twin__dev,
+  .twin[data-epoch='1'] .twin__dev,
+  .twin[data-epoch='0'] .twin__crack {
+    opacity: 0;
+  }
+  .twin__crack {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    stroke-linejoin: bevel;
+  }
+  .twin__dim,
+  .twin__tick,
+  .twin__leader {
+    stroke: var(--ink-2);
+    stroke-width: 1;
+    fill: none;
+  }
+  .twin__tick {
+    stroke-width: 1.3;
+  }
+  .twin__leader-dot {
+    fill: var(--ink);
+  }
+  .twin__note,
+  .twin__dim-t,
+  .twin__elev-t {
+    fill: var(--ink-2);
+    font-size: 12px;
+  }
+  .twin__id {
+    fill: var(--ink);
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .twin__elev-mark {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1;
+  }
+
+  .twin__scan {
+    stroke: var(--blue);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 4;
+    opacity: 0;
+  }
+  .twin.is-scanning .twin__scan {
+    animation: scan 900ms var(--ease-out) 1;
+  }
+  @keyframes scan {
+    0% {
+      transform: translateY(50px);
+      opacity: 0.9;
+    }
+    100% {
+      transform: translateY(400px);
+      opacity: 0;
+    }
+  }
+
+  .twin__readout {
+    min-height: 5.6rem;
+    border: 1px solid var(--rule);
+    background: var(--paper-raised);
+    padding: 0.65rem 0.8rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .twin__record {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .twin__record-head {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  .twin__counts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-md);
+  }
+  .twin__count-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+  }
+  .twin__count-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .twin__count-list .data {
+    font-size: 0.85rem;
+  }
+  .twin__ni {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+  .twin__count-model {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .twin figcaption {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 34rem) {
+    .twin__elev,
+    .twin__dims text {
+      display: none;
+    }
+  }
+</style>

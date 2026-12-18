@@ -1,0 +1,16 @@
+---
+// Project mark: a three-bay frame (the model) with one bay found out of condition
+// and its surveyed outline (dashed) shifted against the model.
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<svg class={cls} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <rect x="0.5" y="0.5" width="31" height="31" fill="oklch(0.992 0.003 235)" stroke="oklch(0.84 0.016 250)"></rect>
+  <rect x="19" y="13" width="7" height="7" fill="oklch(0.69 0.15 52)"></rect>
+  <path d="M5 27V6h21v21M5 13h21M5 20h21M12 6v21M19 6v21" fill="none" stroke="oklch(0.25 0.035 255)" stroke-width="1.4"></path>
+  <rect x="20.4" y="14.4" width="7" height="7" fill="none" stroke="oklch(0.25 0.035 255)" stroke-width="0.9" stroke-dasharray="1.6 1.1"></rect>
+  <path d="M3 27.7h26" stroke="oklch(0.25 0.035 255)" stroke-width="1.4"></path>
+</svg>
