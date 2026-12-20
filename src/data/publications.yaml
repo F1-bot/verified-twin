@@ -352,3 +352,55 @@
     uk: "Огляд досліджень технологічних чинників, що визначають якість гідроізоляційних покриттів з бітумно-полімерних рулонних матеріалів, улаштованих методом підплавлення: теплового режиму, кліматичних умов, типу і стану основи, притискного навантаження, швидкості укладання і геометрії покрівлі. Показано, що ці чинники впливають на адгезійний контакт, міцність зчеплення й напускових зʼєднань, водонепроникність і дефектність покриття, а залежність ручного виконання від кваліфікації робітника обґрунтовує механізацію процесу й автоматизований контроль його параметрів."
     en: "A review of the technological factors that determine the quality of torch-on waterproofing coatings made of bitumen-polymer roll materials: thermal regime, climate, substrate type and condition, compressive load, laying speed and roof geometry. These factors affect the adhesive contact, bond and lap-joint strength, watertightness and defects of the coating; the dependence of manual work on the worker's skill supports mechanising the process and automating the control of its parameters."
   keywords: ["гідроізоляція", "метод підплавлення", "бітумно-полімерні матеріали", "якість покриття"]
+
+- id: honcharenko2026streamflow
+  type: journal
+  relation: related
+  project_ack: false
+  language: en
+  year: 2026
+  date: "2026-08-21"
+  title:
+    en: "Explainable Deep Ensemble Bias Correction of GloFAS-ERA5 Streamflow Across Snow-Influenced Transboundary Basins of Central Asia"
+  authors:
+    - "Honcharenko, Tetyana"
+    - "Dolhopolov, Serhii"
+    - "Neftissov, Alexandr"
+    - "Kazambayev, Ilyas"
+    - "Aubakirova, Aliya"
+    - "Kirichenko, Lalita"
+    - "Kuchanskyi, Oleksandr"
+  venue:
+    en: "Water"
+  volume: 18
+  issue: 16
+  publisher: "MDPI"
+  issn: "2073-4441"
+  doi: "10.3390/w18162055"
+  url: "https://www.mdpi.com/2073-4441/18/16/2055"
+  license: "CC BY 4.0"
+  license_url: "https://creativecommons.org/licenses/by/4.0/"
+  summary:
+    uk: "Глобальний реаналіз стоку GloFAS-ERA5 погано відтворює витрати води в малих гірських водозборах зі сніговим і льодовиковим живленням, з яких беруть початок транскордонні річки Центральної Азії. Запропоновано пояснюваний ансамбль глибинних моделей: мережу LSTM, що враховує особливості водозбору, суміш експертів за гідрологічними режимами і конформне калібрування інтервалів. На 74 гідропостах басейнів Сирдарʼї та Амударʼї медіана модифікованого коефіцієнта Клінга–Гупти зросла з 0,386 до 0,825; за точковою точністю метод не поступається градієнтному бустингу, а його перевага – калібровані інтервали та зрозуміла структура режимів."
+    en: "The global streamflow reanalysis GloFAS-ERA5 loses accuracy in the small snow- and glacier-fed headwaters of the transboundary rivers of Central Asia. The paper corrects it with an explainable deep ensemble: an entity-aware LSTM, a regime-gated mixture of experts and a conformal calibration layer. Across 74 gauges of the Syr Darya and Amu Darya systems the median modified Kling–Gupta efficiency rises from 0.386 to 0.825; on point skill the method ties with gradient boosting, and its value lies in calibrated intervals and an inspectable regime structure."
+  keywords: ["streamflow", "bias correction", "deep ensemble", "explainable machine learning", "conformal prediction"]
+
+- id: dolhopolov2026seventywatts
+  type: conference
+  relation: related
+  project_ack: false
+  language: en
+  year: 2026
+  date: "2026-11"
+  title:
+    en: "Seventy Watts: Supervisory HVAC Control from a Floor Plan and a Heat Balance"
+  authors:
+    - "Dolhopolov, Serhii"
+  venue:
+    en: "Smart Buildings Competition Track at the 40th Conference on Neural Information Processing Systems (NeurIPS 2026)"
+  venue_short: "NeurIPS 2026, Smart Buildings Competition Track"
+  url: "https://openreview.net/forum?id=7Ccmt0hXsL"
+  summary:
+    uk: "Розвʼязок конкурсу Smart Buildings Challenge: один алгоритм керує вентиляційними установками, зональними догрівачами і котлом офісних будівель, яких він раніше не бачив. Теплову модель кожної зони отримано з плану поверху й уточнено під час роботи; кожні пʼять хвилин алгоритм оцінює до 56 режимів на установку й обирає найдешевший. Модель передбачає температуру зони на пʼять хвилин уперед із похибкою 0,003–0,011 K, тож у тепловому балансі видно 70 Вт однієї людини: за цим алгоритм визначає, яку кімнату покинули, і припиняє її кондиціювання. На 30 сценаріях організаторів результат 0,00640 проти 0,0541 у найкращого базового контролера. Стаття посіла 3-тє місце в першому раунді статей конкурсу."
+    en: "An entry to the Smart Buildings Challenge: one policy runs the air handlers, reheat boxes and boiler of office buildings it has not seen. A thermal model of every zone is derived from the floor plan and corrected online; every five minutes the controller prices up to 56 operating points per air handler and applies the cheapest. The model predicts zone temperature five minutes ahead with an rms error of 0.003 to 0.011 K, so the 70 W of one occupant shows in the heat balance of a zone: the controller finds the room an occupant has left and stops conditioning it. On the 30 shipped scenarios it scores 0.00640 against 0.0541 for the best reference controller. The paper took 3rd place in the first paper round of the competition."
+  keywords: ["HVAC control", "smart buildings", "thermal model", "occupancy"]
