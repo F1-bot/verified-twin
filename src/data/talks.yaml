@@ -174,3 +174,21 @@
     uk: "У працях воркшопу (CEUR Workshop Proceedings, т. 4220) опубліковано споріднену роботу команди про модульну систему генерування коду MACE."
     en: "The workshop proceedings (CEUR Workshop Proceedings, vol. 4220) include a related paper by the team on MACE, a modular code-generation engine."
   publications: [dolhopolov2026mace]
+
+- id: ittap-2026
+  kind: talk
+  date: "2026-10-19"
+  date_end: "2026-10-21"
+  event:
+    uk: "Міжнародна конференція ITTAP-2026 «Information Technologies: Theoretical and Applied Problems»"
+    en: "International Conference on Information Technologies: Theoretical and Applied Problems (ITTAP-2026)"
+  place:
+    uk: "Тернопіль, Україна"
+    en: "Ternopil, Ukraine"
+  title:
+    uk: "Інформаційна технологія мультиагентної верифікації цифрових двійників пошкоджених обʼєктів критичної інфраструктури"
+    en: "Information Technology for Multi-Agent Verification of Digital Twins of Damaged Critical Infrastructure Objects"
+  speakers: []
+  summary:
+    uk: "Доповідь про мультиагентну верифікацію цифрових двійників: агенти компʼютерного зору, аналізу текстів, сенсорних і геопросторових даних передають результати агенту верифікації, який оцінює узгодженість двійника з фактичним станом обʼєкта. Агент компʼютерного зору на основі YOLO11 розпізнає сім класів пошкоджень, на валідаційній вибірці F1 ≈ 0,95. Статтю за доповіддю подано до публікації у працях конференції."
+    en: "A talk on the multi-agent verification of digital twins: agents for computer vision, text, sensor and geospatial data pass their results to a verification agent that rates how well the twin matches the actual state of the object. The computer vision agent, built on YOLO11, recognises seven damage classes, with F1 ≈ 0.95 on the validation set. The paper based on the talk has been submitted to the conference proceedings."

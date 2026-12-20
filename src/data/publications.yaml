@@ -92,7 +92,7 @@
 - id: matsiievskyi2026multimodal
   type: conference
   relation: project
-  project_ack: true
+  project_ack: false
   language: en
   year: 2026
   date: "2026-05-13"
@@ -126,7 +126,7 @@
 - id: bosenko2026recoverability
   type: conference
   relation: project
-  project_ack: true
+  project_ack: false
   language: en
   year: 2026
   date: "2026-05-13"
@@ -153,8 +153,8 @@
   doi: "10.1109/SIST61674.2026.11596366"
   url: "https://ieeexplore.ieee.org/document/11596366"
   summary:
-    uk: "Оцінювання можливості відновлення пошкодженого обʼєкта сформульовано як задачу бінарної класифікації за табличними ознаками типу та тяжкості пошкоджень. Логістичну регресію, Random Forest і XGBoost порівняно за єдиним конвеєром підготовки даних і валідації: ансамблеві моделі перевершують лінійні, найкращий баланс precision, recall і F1 дає Random Forest. Модель видає не лише рекомендацію, а й оцінку впевненості, що допомагає експерту визначати пріоритети відновлення."
-    en: "Formulates the recoverability of a damaged infrastructure object as binary classification over tabular features of damage type and severity. Logistic regression, Random Forest and XGBoost are compared within one preprocessing and validation pipeline: ensemble models outperform linear ones, and Random Forest gives the best balance of precision, recall and F1. The output includes a confidence estimate that supports expert judgement and the prioritisation of restoration."
+    uk: "Оцінювання можливості відновлення пошкодженого обʼєкта сформульовано як задачу бінарної класифікації за табличними ознаками типу та тяжкості пошкоджень. Логістичну регресію, Random Forest і XGBoost порівняно за єдиним конвеєром підготовки даних і валідації: на 1800 розмічених спостереженнях ансамблеві моделі перевершують лінійні, найкращий результат дає Random Forest (F1 = 0,844, ROC-AUC = 0,925). Модель видає не лише рекомендацію, а й оцінку впевненості, що допомагає експерту визначати пріоритети відновлення."
+    en: "Formulates the recoverability of a damaged infrastructure object as binary classification over tabular features of damage type and severity. Logistic regression, Random Forest and XGBoost are compared within one preprocessing and validation pipeline: on 1,800 labelled observations ensemble models outperform linear ones, and Random Forest performs best (F1 = 0.844, ROC-AUC = 0.925). The output includes a confidence estimate that supports expert judgement and the prioritisation of restoration."
   keywords: ["infrastructure recovery", "decision support", "binary classification", "random forest", "XGBoost"]
 
 - id: dolhopolov2026mace
