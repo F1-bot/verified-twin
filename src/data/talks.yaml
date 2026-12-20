@@ -188,7 +188,7 @@
   title:
     uk: "Інформаційна технологія мультиагентної верифікації цифрових двійників пошкоджених обʼєктів критичної інфраструктури"
     en: "Information Technology for Multi-Agent Verification of Digital Twins of Damaged Critical Infrastructure Objects"
-  speakers: []
+  speakers: [bosenko]
   summary:
     uk: "Доповідь про мультиагентну верифікацію цифрових двійників: агенти компʼютерного зору, аналізу текстів, сенсорних і геопросторових даних передають результати агенту верифікації, який оцінює узгодженість двійника з фактичним станом обʼєкта. Агент компʼютерного зору на основі YOLO11 розпізнає сім класів пошкоджень, на валідаційній вибірці F1 ≈ 0,95. Статтю за доповіддю подано до публікації у працях конференції."
     en: "A talk on the multi-agent verification of digital twins: agents for computer vision, text, sensor and geospatial data pass their results to a verification agent that rates how well the twin matches the actual state of the object. The computer vision agent, built on YOLO11, recognises seven damage classes, with F1 ≈ 0.95 on the validation set. The paper based on the talk has been submitted to the conference proceedings."
