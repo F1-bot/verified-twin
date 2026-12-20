@@ -290,3 +290,65 @@
     uk: "Запропоновано архітектуру мультимодальної взаємодії людини та ШІ-агентів у середовищі цифрового двійника: спеціалізовані агенти опрацьовують зображення, відео, сенсорні вимірювання, геопросторові дані й текстові звіти, а агент інтеграції узгоджує їхні оцінки. За достатньої узгодженості верифікація відбувається автоматично, неоднозначні та критичні випадки передаються експерту. Підтверджені зміни привʼязуються до конструктивних елементів двійника, історія їхнього стану зберігається."
     en: "Proposes an architecture for multimodal interaction between humans and AI agents in a digital-twin environment: specialised agents process images, video, sensor readings, geospatial data and text reports, and an integration agent reconciles their assessments. Consistent cases are verified automatically, while ambiguous or critical ones go to an expert. Confirmed changes are bound to the structural elements of the twin, which keeps a history of their state."
   keywords: ["мультимодальна взаємодія", "ШІ-агенти", "цифровий двійник", "human-in-the-loop"]
+
+- id: molodid2026injection
+  type: journal
+  relation: related
+  project_ack: false
+  language: en
+  year: 2026
+  date: "2026-05-28"
+  title:
+    uk: "Дослідження технології влаштування зовнішньої гідроізоляційної оболонки зсередини підземних споруд"
+    en: "Research of technology for creating external waterproofing by injection of underground structure"
+  authors:
+    - "Molodid, Oleksandr"
+    - "Plokhuta, Ruslana"
+    - "Musiiaka, Ivan"
+    - "Omelchenko, Maksym"
+    - "Novak, Yevheniia"
+  venue:
+    uk: "Опір матеріалів і теорія споруд"
+    en: "Strength of Materials and Theory of Structures"
+  issue: 116
+  pages: "109–119"
+  publisher: "КНУБА"
+  issn: "2410-2547"
+  doi: "10.32347/2410-2547.2026.116.109-119"
+  url: "https://omtc.knuba.edu.ua/article/view/361329"
+  pdf: "papers/molodid-2026-omtc-116-109.pdf"
+  license: "CC BY 4.0"
+  license_url: "https://creativecommons.org/licenses/by/4.0/"
+  summary:
+    uk: "Лабораторно досліджено технологію влаштування зовнішньої гідроізоляційної оболонки над горизонтальними залізобетонними конструкціями підземних споруд інʼєктуванням поліуретанового матеріалу зсередини, на межу конструкції та ґрунту. Матеріал найефективніший у вологому піску (12 %): він утворює дископодібний барʼєр радіусом до 130 мм при інʼєктуванні 1,6–2,0 кг, зчеплення з основою 0,08 МПа, протікання немає за тиску 21,6 кПа впродовж 100 діб. На цій основі сформовано практичні рекомендації для відновлення гідроізоляції підземних приміщень, зокрема укриттів."
+    en: "Laboratory study of creating an external waterproofing shell over horizontal reinforced concrete members of underground structures by injecting a polyurethane material from inside, at the boundary between the structure and the soil. The material works best in moist sand (12 %): injecting 1.6–2.0 kg forms a disc-shaped barrier up to 130 mm in radius, adhesion to the base is 0.08 MPa, and there is no leakage at 21.6 kPa for 100 days. The results give practical recommendations for restoring the waterproofing of underground premises, including shelters."
+  keywords: ["waterproofing", "underground structures", "injection", "restoration"]
+
+- id: molodid2026torchon
+  type: journal
+  relation: related
+  project_ack: false
+  language: uk
+  year: 2026
+  date: "2026-11"
+  title:
+    uk: "Аналіз технологічних чинників, що впливають на якість гідроізоляційних покриттів з рулонних матеріалів, улаштованих методом підплавлення"
+    en: "Analysis of technological factors affecting the quality of waterproofing coatings made of roll materials installed using the torch-on method"
+  authors:
+    - "Молодід, Олександр"
+    - "Максимʼюк, Іван"
+  authors_latin:
+    - "Molodid, Oleksandr"
+    - "Maksymiuk, Ivan"
+  venue:
+    uk: "Містобудування та територіальне планування"
+    en: "Urban Development and Spatial Planning"
+  issue: 94
+  pages: "456–468"
+  publisher: "КНУБА"
+  issn: "2076-815X"
+  doi: "10.32347/2076-815X.2026.94.456-468"
+  summary:
+    uk: "Огляд досліджень технологічних чинників, що визначають якість гідроізоляційних покриттів з бітумно-полімерних рулонних матеріалів, улаштованих методом підплавлення: теплового режиму, кліматичних умов, типу і стану основи, притискного навантаження, швидкості укладання і геометрії покрівлі. Показано, що ці чинники впливають на адгезійний контакт, міцність зчеплення й напускових зʼєднань, водонепроникність і дефектність покриття, а залежність ручного виконання від кваліфікації робітника обґрунтовує механізацію процесу й автоматизований контроль його параметрів."
+    en: "A review of the technological factors that determine the quality of torch-on waterproofing coatings made of bitumen-polymer roll materials: thermal regime, climate, substrate type and condition, compressive load, laying speed and roof geometry. These factors affect the adhesive contact, bond and lap-joint strength, watertightness and defects of the coating; the dependence of manual work on the worker's skill supports mechanising the process and automating the control of its parameters."
+  keywords: ["гідроізоляція", "метод підплавлення", "бітумно-полімерні матеріали", "якість покриття"]
